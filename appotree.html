@@ -1,0 +1,897 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>appotree · Appunti</title>
+<style>
+:root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:var(--chrome);min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:3px;background:linear-gradient(#fff,#e7eef5);padding:.25rem .55rem;box-shadow:inset 0 1px #fff;font-size:.875rem}
+button:hover{background:#dcebf6;border-color:#789bb6}
+button:active{background:#c9e0f0}
+:focus-visible{outline:2px solid #337db4;outline-offset:2px}
+.top{background:linear-gradient(100deg,#173b56,#245773);color:#fff;border-bottom:1px solid #143349}
+.brand{font-size:.875rem;font-weight:650;letter-spacing:.025em;display:flex;align-items:center;gap:8px;padding:8px 13px}
+.brand span{display:grid;place-items:center;width:22px;height:22px;background:#d7eaf3;border:1px solid #9ec7dc;border-radius:4px;color:#245773;font-weight:850}
+.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 11px;background:var(--chrome);color:var(--ink);border-top:1px solid #7794aa}
+.menu-label{font-size:.875rem;font-weight:650;color:var(--dim);margin-right:3px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:clamp(110px,var(--sidebar,24%),58%) 8px minmax(0,1fr);gap:0;padding:5px;height:calc(100dvh - 81px)}
+aside,main{min-width:0;min-height:0;border:1px solid var(--line);background:var(--paper)}
+aside{display:flex;flex-direction:column}
+.navhead,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:linear-gradient(#f4f7fa,#e1eaf2);border-bottom:1px solid var(--line)}
+.navhead strong{font-size:.875rem}
+.search{width:calc(100% - 18px);margin:9px;padding:.32rem .5rem;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:.875rem}
+.excerpt{display:block;color:var(--dim);font-size:.82rem;white-space:normal;overflow-wrap:anywhere}.excerpt mark{background:#ffdf87;color:#202832}
+.rename-node{flex:1;min-width:0;width:100%;font-size:.875rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
+.tree-help{padding:8px;color:var(--dim);background:var(--chrome);font-size:.8125rem;line-height:1.75}
+#tree{overflow:auto;padding:2px 6px 8px;flex:1}
+.row{display:flex;align-items:center;margin-left:var(--indent);border:1px solid transparent;min-width:0;margin-bottom:1px}
+.row:hover{background:#f0f7fc}
+.row.current{background:var(--active);border-color:#9fc6e1}
+.row button{border:0;background:transparent;padding:.14rem .28rem;box-shadow:none}
+.row button:hover{background:#c3dfef}
+.row .label{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem;display:flex;align-items:center;gap:7px}
+.row .label::before{content:"";flex:none;width:10px;height:13px;border:1px solid #7695aa;border-radius:1px;background:linear-gradient(#d7ebf7 1px,#fff 1px)}
+.row.branch .label::before{width:14px;height:10px;background:var(--gold);border-color:#a78040;box-shadow:-2px -3px 0 -1px #a78040}
+.row .toggle,.spacer{flex:0 0 24px;text-align:center}
+.row .toggle{font:700 .875rem/1.15 ui-monospace,monospace}
+main{overflow:hidden}
+.doc{height:100%;display:flex;flex-direction:column;min-width:0}
+.meta{color:var(--dim);font-size:.875rem}
+.crumb{overflow-wrap:anywhere;flex:1}
+.title{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:.5rem .85rem;font-weight:650;font-size:1.2rem;background:#fff}
+.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f1f5f8;padding:.35rem .55rem}
+.toolbar button{padding:.18rem .45rem}
+.toolbar button:nth-child(4),.toolbar button:nth-child(6){margin-left:5px}
+.editor{flex:1;min-height:120px;overflow:auto;padding:13px clamp(14px,2.4vw,36px);overflow-wrap:anywhere;line-height:1.65}
+.editor:empty::before{content:attr(data-placeholder);color:var(--dim);pointer-events:none}
+.editor h2,.editor h3{line-height:1.25;color:var(--accent)}
+pre{background:#f1f5f8;border:1px solid var(--line);padding:10px;overflow:auto;white-space:pre-wrap}
+.footer{border-top:1px solid var(--line);padding:4px 9px;background:var(--chrome);color:var(--dim);font-size:.8125rem;display:flex;justify-content:space-between;gap:12px}
+#empty{padding:18px;align-items:flex-start}
+.muted{color:var(--dim);margin:6px}
+dialog{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
+dialog::backdrop{background:#173b5666}
+dialog h2{margin-top:0;font-size:1.25rem}
+select{max-width:100%;width:100%;padding:6px;margin:6px 0 16px;border:1px solid var(--line);background:white}
+#password-form input{display:block;width:100%;margin:4px 0 12px;padding:6px;border:1px solid var(--line);border-radius:2px}
+#password-error{color:#9c2536}
+#key-list{display:grid;grid-template-columns:1fr auto;gap:8px 12px}
+#key-list dd{margin:0;text-align:right}
+kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(--chrome);font-size:.875rem}
+[hidden]{display:none!important}
+#divider{cursor:col-resize;touch-action:none;background:linear-gradient(90deg,transparent 3px,#aebdcb 3px,#aebdcb 5px,transparent 5px)}
+#divider:hover,#divider:focus-visible{background:#83a8be}
+.row{min-width:100px}
+.row .toggle{border:1px solid #8da1af;flex:0 0 17px;padding:0;margin-inline:3.5px;background:#f6fafc}
+@media(max-width:680px){.layout{min-height:65dvh}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno</div>
+  <div class="menubar" role="group" aria-label="File">
+    <span class="menu-label" aria-hidden="true">File</span>
+    <button id="protect">Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="shortcuts">Scorciatoie</button>
+    <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="layout">
+  <aside aria-label="Navigazione appunti">
+    <div class="navhead"><strong>Albero delle note</strong><button id="new">+ Cartella</button></div>
+    <input id="search" class="search" type="search" placeholder="Cerca nei titoli e nel testo…" aria-label="Cerca negli appunti">
+    <nav id="tree" aria-label="Albero delle note"></nav>
+    <small class="tree-help">Per rinominare, soffermati sul nome con il mouse.<br>Nell’albero o nel titolo<br><kbd>Invio</kbd> Cartella allo stesso livello<br><kbd>Maiusc + Invio</kbd> Sottocartella<br><kbd>Tab</kbd> Indenta · <kbd>Maiusc + Tab</kbd> Risali</small>
+  </aside>
+  <div id="divider" role="separator" aria-label="Larghezza albero" aria-orientation="vertical" aria-valuemin="15" aria-valuemax="58" aria-valuenow="24" tabindex="0"></div>
+  <main>
+    <div class="doc" id="doc">
+      <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
+        <button id="child">+ Sottocartella</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+      </div></div>
+      <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="160">
+      <div class="toolbar" role="group" aria-label="Formattazione">
+        <button data-command="bold" aria-label="Grassetto"><b>G</b></button>
+        <button data-command="italic" aria-label="Corsivo"><i>C</i></button>
+        <button data-command="underline" aria-label="Sottolineato"><u>S</u></button>
+        <button data-command="formatBlock" data-value="h2">Titolo</button>
+        <button data-command="formatBlock" data-value="p">Paragrafo</button>
+        <button data-command="insertUnorderedList">Elenco</button>
+        <button data-command="insertOrderedList">Numerato</button>
+        <button data-command="formatBlock" data-value="pre">Codice</button>
+      </div>
+      <div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenuto della nota" data-placeholder="Scrivi qui…"></div>
+      <footer class="footer"><span id="status" role="status"></span><span id="words"></span></footer>
+    </div>
+    <div class="doc" id="empty" hidden><h1>Il tuo quaderno è vuoto</h1><button class="primary" id="first">Crea una nota</button></div>
+  </main>
+</div>
+<dialog id="password-dialog" aria-labelledby="password-title">
+  <form id="password-form">
+    <h2 id="password-title"></h2>
+    <p id="password-help"></p>
+    <label for="password">Password</label>
+    <input id="password" type="password" required autofocus>
+    <div id="confirm-wrap"><label for="password-confirm">Ripeti password</label>
+    <input id="password-confirm" type="password" autocomplete="new-password"></div>
+    <p id="password-error" role="alert"></p>
+    <div class="actions"><button id="password-submit" type="submit">Continua</button>
+    <button id="password-cancel" type="button">Annulla</button></div>
+  </form>
+</dialog>
+<dialog id="keys" aria-labelledby="keys-title">
+  <h2 id="keys-title">Scorciatoie</h2>
+  <dl id="key-list"><dt>Cartella allo stesso livello</dt><dd><kbd>Invio</kbd></dd><dt>Sottocartella</dt><dd><kbd>Maiusc + Invio</kbd></dd><dt>Indenta</dt><dd><kbd>Tab</kbd></dd><dt>Risali di livello</dt><dd><kbd>Maiusc + Tab</kbd></dd></dl>
+  <form method="dialog"><button>Chiudi</button></form>
+</dialog>
+<dialog id="settings">
+  <h2>Opzioni nota</h2>
+  <label for="parent">Sposta sotto</label><select id="parent"></select>
+  <div class="actions"><button id="move" class="primary">Sposta</button><button id="remove">Elimina</button><button id="close">Chiudi</button></div>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const key = 'rametto-workspace-v1';
+const editor = byId('editor');
+const title = byId('title');
+const search = byId('search');
+const tree = byId('tree');
+const status = byId('status');
+const settings = byId('settings');
+const seed = [
+  {id:'welcome',parent:null,title:'Benvenuto in appotree',html:'<p>Organizza i tuoi appunti in un quaderno ad albero. Ogni nota può contenere altre note.</p><h2>Inizia da qui</h2><ul><li>Usa <strong>+ Cartella</strong> per aggiungere una nota al quaderno.</li><li>Usa <strong>+ Sottocartella</strong> per aggiungerla sotto la nota aperta.</li><li>Usa la ricerca per ritrovare parole nei titoli e nel testo.</li></ul><p>Le modifiche vengono salvate in questo browser. Puoi esportare una copia del quaderno con <strong>Esporta backup</strong>.</p>'},
+  {id:'projects',parent:null,title:'Progetti',html:'<p>Raccogli qui le note sui tuoi progetti.</p>'},
+  {id:'ideas',parent:'projects',title:'Idee',html:'<p>Uno spazio per le idee da riprendere.</p>'}
+];
+const allowedTags = new Set('P DIV BR B STRONG I EM U S STRIKE UL OL LI H1 H2 H3 H4 H5 H6 PRE CODE BLOCKQUOTE SPAN'.split(' '));
+function clean(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const output = document.createElement('div');
+  function copy(source, target) {
+    for (const child of source.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) target.append(child.textContent);
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      if (['SCRIPT','STYLE','IFRAME','OBJECT','TEMPLATE'].includes(child.tagName)) continue;
+      if (allowedTags.has(child.tagName)) {
+        const element = document.createElement(child.tagName);
+        target.append(element);
+        copy(child, element);
+      } else {
+        copy(child, target);
+      }
+    }
+  }
+  copy(template.content, output);
+  return output.innerHTML;
+}
+function decode(data) {
+  if (data?.version !== 1 || !Array.isArray(data.notes)) throw new Error('Formato non valido');
+  const ids = new Map();
+  for (const note of data.notes) {
+    if (typeof note?.id !== 'string' || !note.id || ids.has(note.id) ||
+        (note.parent !== null && typeof note.parent !== 'string') ||
+        typeof note.title !== 'string' || typeof note.html !== 'string') throw new Error('Nota non valida');
+    ids.set(note.id, note.parent);
+  }
+  const verified = new Set();
+  for (const id of ids.keys()) {
+    const path = new Set();
+    let cursor = id;
+    while (cursor !== null && !verified.has(cursor)) {
+      if (!ids.has(cursor) || path.has(cursor)) throw new Error('Albero non valido');
+      path.add(cursor);
+      cursor = ids.get(cursor);
+    }
+    for (const item of path) verified.add(item);
+  }
+  return data.notes.map(({id,parent,title,html}) => ({id,parent,title:title.slice(0,160),html:clean(html)}));
+}
+let notes = seed;
+let current = 'welcome';
+let collapsed = new Set();
+let storageIssue = false;
+let vault = null;
+let vaultKey = null;
+let pendingSave = Promise.resolve(true);
+let saveRevision = 0;
+let working = false;
+let passwordMode = '';
+let importVault = null;
+const passwordDialog = byId('password-dialog');
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+const bytes = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
+function base64(value) {
+  const view = new Uint8Array(value);
+  let text = '';
+  for (let offset = 0; offset < view.length; offset += 8192) {
+    text += String.fromCharCode(...view.subarray(offset, offset + 8192));
+  }
+  return btoa(text);
+}
+async function derive(password, salt) {
+  const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', hash:'SHA-256', salt, iterations:600000},
+    material, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']
+  );
+}
+async function seal(data, secret, salt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const content = await crypto.subtle.encrypt({name:'AES-GCM', iv}, secret, encoder.encode(data));
+  return {version:2, salt, iv:base64(iv), content:base64(content)};
+}
+async function unseal(data, password) {
+  const salt = bytes(data.salt);
+  const iv = bytes(data.iv);
+  if (salt.length !== 16 || iv.length !== 12 || typeof data.content !== 'string') throw new Error('Formato non valido');
+  const secret = await derive(password, salt);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, secret, bytes(data.content));
+  return {secret,data:JSON.parse(decoder.decode(plain))};
+}
+function loadWorkspace(data) {
+  notes = decode(data);
+  current = notes.find(note => note.id === data.current)?.id ?? notes[0]?.id ?? null;
+  collapsed = new Set(Array.isArray(data.collapsed) ? data.collapsed : []);
+}
+try {
+  const stored = JSON.parse(localStorage.getItem(key));
+  if (stored?.version === 2) vault = stored;
+  else if (stored) loadWorkspace(stored);
+} catch {
+  storageIssue = true;
+}
+const active = () => notes.find(note => note.id === current);
+const name = note => note.title.trim() || 'Senza titolo';
+const snapshot = () => ({version:1, notes, current, collapsed:[...collapsed]});
+function save() {
+  if (vault && !vaultKey) return Promise.resolve(false);
+  const revision = ++saveRevision;
+  const data = JSON.stringify(snapshot());
+  const secret = vaultKey;
+  const salt = vault?.salt;
+  const perform = async () => {
+    try {
+      if (revision !== saveRevision) return true;
+      const encrypted = secret ? await seal(data, secret, salt) : null;
+      if (revision !== saveRevision) return true;
+      localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : data);
+      if (encrypted) vault = encrypted;
+      status.textContent = encrypted ? 'Quaderno cifrato · Salvato' : 'Salvato su questo dispositivo';
+      return true;
+    } catch {
+      status.textContent = 'Salvataggio locale fallito. Esporta un backup.';
+      return false;
+    }
+  };
+  if (!secret) return perform();
+  status.textContent = 'Salvataggio…';
+  pendingSave = pendingSave.then(perform);
+  return pendingSave;
+}
+function passwordPrompt(mode) {
+  passwordMode = mode;
+  const enabling = mode === 'enable';
+  const unlocking = mode === 'unlock';
+  const password = byId('password');
+  byId('password-form').reset();
+  byId('password-title').textContent = enabling ? 'Proteggi il quaderno' : unlocking ? 'Sblocca il quaderno' : 'Sblocca il backup';
+  byId('password-help').textContent = enabling ? 'Usa almeno 8 caratteri. Conserva la password: serve anche per recuperare i backup cifrati.' :
+    'Inserisci la password usata per la cifratura.';
+  byId('password-error').textContent = '';
+  byId('confirm-wrap').hidden = !enabling;
+  byId('password-confirm').required = enabling;
+  byId('password-cancel').hidden = unlocking;
+  password.minLength = enabling ? 8 : 0;
+  password.autocomplete = enabling ? 'new-password' : 'current-password';
+  if (!passwordDialog.open) passwordDialog.showModal();
+  password.focus();
+}
+function updateProtection() {
+  byId('protect').hidden = !!vault;
+  byId('lock').hidden = !vault;
+}
+async function lockWorkspace() {
+  if (!vaultKey || working) return;
+  working = true;
+  document.querySelector('.layout').inert = true;
+  try {
+    if (!await save()) {
+      alert('Il salvataggio è fallito. Esporta un backup prima di bloccare il quaderno.');
+      return;
+    }
+    vaultKey = null;
+    searchCache = new WeakMap();
+    notes = [];
+    current = null;
+    collapsed.clear();
+    search.value = '';
+    editor.replaceChildren();
+    title.value = '';
+    render();
+    passwordPrompt('unlock');
+  } finally {
+    document.querySelector('.layout').inert = false;
+    working = false;
+  }
+}
+byId('protect').onclick = () => passwordPrompt('enable');
+byId('lock').onclick = lockWorkspace;
+byId('password-cancel').onclick = () => passwordDialog.close();
+passwordDialog.oncancel = event => {
+  if (passwordMode === 'unlock' || working) event.preventDefault();
+};
+passwordDialog.onclose = () => {
+  byId('password-form').reset();
+  importVault = null;
+};
+byId('password-form').onsubmit = async event => {
+  event.preventDefault();
+  if (working) return;
+  const password = byId('password').value;
+  const submit = byId('password-submit');
+  const cancel = byId('password-cancel');
+  const error = byId('password-error');
+  const mode = passwordMode;
+  error.textContent = '';
+  if (mode === 'enable' && password !== byId('password-confirm').value) {
+    error.textContent = 'Le password non coincidono.';
+    return;
+  }
+  working = true;
+  submit.disabled = cancel.disabled = true;
+  try {
+    if (mode === 'enable') {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const secret = await derive(password, salt);
+      const encrypted = await seal(JSON.stringify(snapshot()), secret, base64(salt));
+      localStorage.setItem(key, JSON.stringify(encrypted));
+      vault = encrypted;
+      vaultKey = secret;
+      status.textContent = 'Quaderno cifrato · Salvato';
+    } else {
+      const result = await unseal(mode === 'unlock' ? vault : importVault, password);
+      if (mode === 'import') {
+        decode(result.data);
+        if (!await replaceWorkspace(result.data, vaultKey || result.secret, vault?.salt || importVault.salt)) return;
+      } else {
+        loadWorkspace(result.data);
+        vaultKey = result.secret;
+        status.textContent = 'Quaderno cifrato · Salvato';
+      }
+    }
+    updateProtection();
+    render();
+    passwordDialog.close();
+  } catch {
+    error.textContent = mode === 'enable' ? 'Cifratura non disponibile o salvataggio locale fallito.' :
+      'Impossibile aprire il quaderno. Verifica la password e il file.';
+  } finally {
+    working = false;
+    submit.disabled = cancel.disabled = false;
+  }
+};
+function structure() {
+  const index = new Map(notes.map(note => [note.id,note]));
+  const children = new Map();
+  for (const note of notes) {
+    if (!children.has(note.parent)) children.set(note.parent, []);
+    children.get(note.parent).push(note);
+  }
+  return {index, children};
+}
+function pathTo(note, index) {
+  const path = [];
+  for (let cursor = note; cursor; cursor = index.get(cursor.parent)) path.unshift(name(cursor));
+  return path.join(' / ');
+}
+function expandAncestors(note) {
+  const {index} = structure();
+  for (let cursor = index.get(note?.parent); cursor; cursor = index.get(cursor.parent)) collapsed.delete(cursor.id);
+}
+function rowButton(label, action, className) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.className = className;
+  button.onclick = action;
+  return button;
+}
+const divider = byId('divider');
+const layout = divider.parentElement;
+function resizeTree(percent) {
+  const width = Math.min(58, Math.max(15, percent));
+  layout.style.setProperty('--sidebar', width + '%');
+  divider.setAttribute('aria-valuenow', Math.round(width));
+}
+divider.onpointerdown = event => {
+  event.preventDefault();
+  divider.setPointerCapture(event.pointerId);
+};
+divider.onpointermove = event => {
+  if (!divider.hasPointerCapture(event.pointerId)) return;
+  const bounds = layout.getBoundingClientRect();
+  resizeTree(100 * (event.clientX - bounds.left) / bounds.width);
+};
+divider.onkeydown = event => {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  resizeTree(Number(divider.getAttribute('aria-valuenow')) + (event.key === 'ArrowLeft' ? -2 : 2));
+};
+let searchCache = new WeakMap();
+function searchText(text) {
+  return text.normalize('NFC').replace(/\s+/gu, ' ').trim();
+}
+function noteBodyText(note) {
+  const cached = searchCache.get(note);
+  if (cached?.html === note.html) return cached.text;
+  const buffer = document.createElement('template');
+  buffer.innerHTML = note.html;
+  for (const block of buffer.content.querySelectorAll('p,div,br,li,h1,h2,h3,h4,h5,h6,blockquote,pre')) {
+    block.before(' ');
+    block.after(' ');
+  }
+  const text = searchText(buffer.content.textContent);
+  searchCache.set(note, {html:note.html,text});
+  return text;
+}
+function enableHoverRename(label, note) {
+  let timer;
+  const cancelTimer = () => clearTimeout(timer);
+  label.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    timer = setTimeout(() => {
+      if (!label.isConnected || !label.matches(':hover') || document.querySelector('dialog[open],.rename-node')) return;
+      const row = label.parentElement;
+      const field = document.createElement('input');
+      field.className = 'rename-node';
+      field.setAttribute('aria-label', 'Rinomina nodo');
+      field.maxLength = title.maxLength;
+      field.value = note.title;
+      label.hidden = true;
+      row.append(field);
+      field.focus({preventScroll:true});
+      field.select();
+      let done = false;
+      function finish(commit, restoreFocus) {
+        if (done) return;
+        done = true;
+        const changed = commit && note.title !== field.value;
+        if (changed) {
+          note.title = field.value;
+          if (current === note.id) title.value = note.title;
+          if (active()) updateMetadata();
+          save();
+        }
+        field.remove();
+        label.hidden = false;
+        if (changed) {
+          // Wait for a click on another row to finish before rebuilding the tree.
+          if (restoreFocus) renderTree();
+          else setTimeout(() => { if (label.isConnected) renderTree(); }, 180);
+        }
+        if (restoreFocus) byId(label.id)?.focus({preventScroll:true});
+      }
+      field.onblur = () => finish(true, false);
+      field.onkeydown = event => {
+        if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        finish(event.key === 'Enter', true);
+      };
+    }, 850);
+  });
+  for (const event of ['pointerleave','pointerdown','keydown']) label.addEventListener(event, cancelTimer);
+}
+function renderTree() {
+  const {index, children} = structure();
+  const query = searchText(search.value).toLocaleLowerCase('it');
+  const fragment = document.createDocumentFragment();
+  function add(note, depth, isSearch, excerpt = null) {
+    const row = document.createElement('div');
+    row.className = 'row' + (children.has(note.id) ? ' branch' : '') + (note.id === current ? ' current' : '');
+    row.style.setProperty('--indent', depth * 16 + 'px');
+    if (!isSearch && children.has(note.id)) {
+      const closed = collapsed.has(note.id);
+      const toggle = rowButton(closed ? '+' : '−', () => {
+        if (closed) collapsed.delete(note.id);
+        else collapsed.add(note.id);
+        save();
+        renderTree();
+        byId(toggle.id)?.focus();
+      }, 'toggle');
+      toggle.id = 'toggle-' + note.id;
+      toggle.setAttribute('aria-label', (closed ? 'Espandi ' : 'Riduci ') + name(note));
+      toggle.setAttribute('aria-expanded', String(!closed));
+      row.append(toggle);
+    } else {
+      const spacer = document.createElement('span');
+      spacer.className = 'spacer';
+      row.append(spacer);
+    }
+    const label = rowButton(isSearch ? pathTo(note,index) : name(note), () => {
+      openNote(note.id);
+      tree.querySelector('[aria-current="page"]')?.focus();
+    }, 'label');
+    if (excerpt) {
+      const match = document.createElement('mark');
+      match.textContent = excerpt.hit;
+      const preview = document.createElement('small');
+      preview.className = 'excerpt';
+      preview.append(excerpt.before, match, excerpt.after);
+      const caption = document.createElement('span');
+      caption.textContent = label.textContent;
+      caption.append(preview);
+      label.replaceChildren(caption);
+    }
+    label.title = pathTo(note,index);
+    label.onkeydown = event => {
+      if (handleTreeKey(event, note)) return;
+      if (isSearch || !children.has(note.id)) return;
+      const expand = event.key === 'ArrowRight';
+      if (!expand && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      if (expand === collapsed.has(note.id)) row.querySelector('.toggle').click();
+    };
+    if (note.id === current) label.setAttribute('aria-current','page');
+    label.id = 'node-label-' + note.id;
+    enableHoverRename(label, note);
+    row.append(label);
+    fragment.append(row);
+  }
+  if (query) {
+    for (const note of notes) {
+      const body = noteBodyText(note);
+      const at = body.toLocaleLowerCase('it').indexOf(query);
+      if (at >= 0) {
+        const end = at + query.length;
+        add(note, 0, true, {
+          before:(at > 28 ? '…' : '') + body.slice(Math.max(0,at-28),at),
+          hit:body.slice(at,end),
+          after:body.slice(end,end+45) + (body.length > end+45 ? '…' : '')
+        });
+      } else if (searchText(name(note)).toLocaleLowerCase('it').includes(query)) {
+        add(note, 0, true);
+      }
+    }
+  } else {
+    const stack = (children.get(null) || []).slice().reverse().map(note => ({note,depth:0}));
+    while (stack.length) {
+      const {note,depth} = stack.pop();
+      add(note,depth,false);
+      if (collapsed.has(note.id)) continue;
+      for (const child of (children.get(note.id) || []).slice().reverse()) stack.push({note:child,depth:depth+1});
+    }
+  }
+  if (!fragment.childNodes.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = query ? 'Nessun risultato' : 'Nessuna nota';
+    fragment.append(empty);
+  }
+  tree.replaceChildren(fragment);
+}
+function updateMetadata() {
+  byId('crumb').textContent = pathTo(active(), structure().index);
+  const words = editor.innerText.trim().match(/\S+/g)?.length || 0;
+  byId('words').textContent = words + (words === 1 ? ' parola' : ' parole');
+}
+function render() {
+  const note = active();
+  byId('doc').hidden = !note;
+  byId('empty').hidden = !!note;
+  if (note) {
+    title.value = note.title;
+    editor.innerHTML = note.html;
+    updateMetadata();
+  }
+  renderTree();
+}
+function openNote(id) {
+  current = id;
+  expandAncestors(active());
+  render();
+  save();
+}
+function handleTreeKey(event, note) {
+  if (!note || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return false;
+  if (event.key === 'Tab') {
+    const siblings = notes.filter(item => item.parent === note.parent);
+    const previous = siblings[siblings.indexOf(note) - 1];
+    const parent = notes.find(item => item.id === note.parent);
+    if (event.shiftKey ? !parent : !previous) return false;
+    event.preventDefault();
+    if (event.repeat) return true;
+    const editingTitle = event.target === title;
+    const caret = title.selectionStart;
+    notes.splice(notes.indexOf(note), 1);
+    if (event.shiftKey) {
+      note.parent = parent.parent;
+      notes.splice(notes.indexOf(parent) + 1, 0, note);
+    } else {
+      note.parent = previous.id;
+      notes.push(note);
+    }
+    openNote(note.id);
+    if (editingTitle) {
+      title.focus();
+      title.setSelectionRange(caret, caret);
+    } else {
+      tree.querySelector('[aria-current="page"]')?.focus();
+    }
+    return true;
+  }
+  if (event.key !== 'Enter') return false;
+  event.preventDefault();
+  if (!event.repeat) create(event.shiftKey ? note.id : note.parent, event.shiftKey ? null : note.id);
+  return true;
+}
+title.onkeydown = event => { handleTreeKey(event, active()); };
+function create(parent, afterId = null) {
+  const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const position = afterId === null ? notes.length : notes.findIndex(note => note.id === afterId) + 1;
+  notes.splice(position, 0, {id,parent,title:'',html:''});
+  search.value = '';
+  openNote(id);
+  title.focus();
+}
+function capture() {
+  const note = active();
+  if (!note) return;
+  note.html = clean(editor.innerHTML);
+  updateMetadata();
+  if (search.value) renderTree();
+  save();
+}
+search.oninput = renderTree;
+title.oninput = () => {
+  active().title = title.value;
+  renderTree();
+  updateMetadata();
+  save();
+};
+editor.oninput = capture;
+editor.onpaste = event => {
+  event.preventDefault();
+  document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+  capture();
+};
+editor.ondragover = event => event.preventDefault();
+editor.ondrop = event => event.preventDefault();
+for (const button of document.querySelectorAll('[data-command]')) {
+  button.onmousedown = event => event.preventDefault();
+  button.onclick = () => {
+    editor.focus();
+    document.execCommand(button.dataset.command, false, button.dataset.value);
+    capture();
+  };
+}
+byId('new').onclick = byId('first').onclick = () => create(null);
+byId('child').onclick = () => create(current);
+function descendants(id, children) {
+  const found = new Set([id]);
+  const pending = [id];
+  while (pending.length) {
+    for (const item of children.get(pending.pop()) || []) {
+      found.add(item.id);
+      pending.push(item.id);
+    }
+  }
+  return found;
+}
+byId('options').onclick = () => {
+  const {index,children} = structure();
+  const excluded = descendants(current,children);
+  const select = byId('parent');
+  select.replaceChildren(new Option('Livello principale',''));
+  for (const note of notes.filter(note => !excluded.has(note.id))) select.add(new Option(pathTo(note,index),note.id));
+  select.value = active().parent ?? '';
+  settings.showModal();
+};
+byId('close').onclick = () => settings.close();
+byId('move').onclick = () => {
+  active().parent = byId('parent').value || null;
+  settings.close();
+  openNote(current);
+  byId('options').focus();
+};
+byId('remove').onclick = () => {
+  const note = active();
+  const removed = descendants(current,structure().children);
+  const message = removed.size > 1 ? ' e le sue ' + (removed.size-1) + ' sottonote' : '';
+  if (!confirm('Eliminare “' + name(note) + '”' + message + '?')) return;
+  notes = notes.filter(item => !removed.has(item.id));
+  for (const id of removed) collapsed.delete(id);
+  settings.close();
+  openNote(note.parent ?? notes[0]?.id ?? null);
+  (active() ? title : byId('first')).focus();
+};
+function downloadFile(content, type, extension) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  link.href = url;
+  link.download = 'appotree-' + new Date().toISOString().slice(0,10) + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function escapeMarkdown(value) {
+  return value.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+    .replace(/[\\`*_\[\]~#|]/g, '\\$&').replace(/^(\s*)([-+]|\d+\.)(?=\s)/gm, '$1\\$2');
+}
+function markdownBody(html, depth) {
+  const source = document.createElement('template');
+  source.innerHTML = html;
+  function convert(node) {
+    if (node.nodeType === Node.TEXT_NODE) return escapeMarkdown(node.textContent);
+    const tag = node.nodeName;
+    if (tag === 'BR') return '  \n';
+    if (tag === 'PRE' || tag === 'CODE') {
+      const code = node.textContent;
+      const runs = code.match(/`+/g) || [];
+      const length = runs.reduce((n,run) => Math.max(n,run.length+1), tag === 'PRE' ? 3 : 1);
+      const fence = '`'.repeat(length);
+      return tag === 'PRE' ? '\n\n'+fence+'\n'+code+'\n'+fence+'\n\n' : fence+' '+code+' '+fence;
+    }
+    if (tag === 'UL' || tag === 'OL') {
+      return '\n\n' + Array.from(node.children).map((child,i) => {
+        const prefix = tag === 'OL' ? (i+1)+'. ' : '- ';
+        return prefix + convert(child).trim().replace(/\n/g, '\n'+' '.repeat(prefix.length));
+      }).join('\n') + '\n\n';
+    }
+    const body = Array.from(node.childNodes, convert).join('');
+    if (/^H[1-6]$/.test(tag)) return '\n\n'+'#'.repeat(Math.min(6,depth+2+Number(tag[1])))+' '+body+'\n\n';
+    if (tag === 'P' || tag === 'DIV') return '\n\n'+body+'\n\n';
+    if (tag === 'BLOCKQUOTE') return '\n\n'+body.trim().split('\n').map(line => '> '+line).join('\n')+'\n\n';
+    if (tag === 'STRONG' || tag === 'B') return '**'+body+'**';
+    if (tag === 'I' || tag === 'EM') return '*'+body+'*';
+    if (['S','STRIKE'].includes(tag)) return '~~'+body+'~~';
+    if (tag === 'U') return '<u>'+body+'</u>';
+    return body;
+  }
+  return convert(source.content).trim();
+}
+function exportMarkdown() {
+  if (vault && !vaultKey) return;
+  if (vaultKey && !confirm('Esportare tutte le note in un file Markdown leggibile senza password?')) return;
+  const {index,children} = structure();
+  const sections = ['# appotree'];
+  const stack = (children.get(null) || []).slice().reverse().map(note => ({note,depth:0}));
+  while (stack.length) {
+    const {note,depth} = stack.pop();
+    const heading = '#'.repeat(Math.min(6,depth+2))+' '+escapeMarkdown(name(note));
+    const path = depth ? 'Percorso: '+escapeMarkdown(pathTo(note,index)) : '';
+    sections.push([heading,path,markdownBody(note.html,depth)].filter(Boolean).join('\n\n'));
+    for (const child of (children.get(note.id) || []).slice().reverse()) stack.push({note:child,depth:depth+1});
+  }
+  downloadFile(sections.join('\n\n')+'\n','text/markdown;charset=utf-8','.md');
+}
+function xmlAttribute(value) {
+  return value.replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
+    .replace(/[&<>"\t\n\r]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\t':'&#9;','\n':'&#10;','\r':'&#13;'}[c]));
+}
+function exportOpml() {
+  if (vault && !vaultKey) return;
+  if (!notes.length) { alert('Aggiungi almeno un nodo per esportare un outline.'); return; }
+  if (vaultKey && !confirm('Esportare tutte le note in un file OPML leggibile senza password?')) return;
+  const {children} = structure();
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>','<opml version="2.0"><head><title>Appotree</title></head><body>'];
+  const pending = (children.get(null) || []).slice().reverse();
+  const template = document.createElement('template');
+  while (pending.length) {
+    const note = pending.pop();
+    if (note === null) { lines.push('</outline>'); continue; }
+    template.innerHTML = note.html;
+    for (const block of template.content.querySelectorAll('p,div,br,li,h1,h2,h3,h4,h5,h6,blockquote,pre')) {
+      if (block.tagName !== 'BR' && block.previousSibling) block.before('\n');
+      block.after('\n');
+    }
+    const body = template.content.textContent.trim();
+    const attributes = ' text="'+xmlAttribute(name(note))+'"' + (body ? ' _note="'+xmlAttribute(body)+'"' : '');
+    const nested = children.get(note.id);
+    lines.push('<outline'+attributes+(nested ? '>' : '/>'));
+    if (nested) {
+      pending.push(null);
+      for (let i=nested.length-1;i>=0;i--) pending.push(nested[i]);
+    }
+  }
+  lines.push('</body></opml>');
+  downloadFile(lines.join('\n')+'\n','application/xml;charset=utf-8','.opml');
+}
+byId('opml').onclick = exportOpml;
+byId('markdown').onclick = exportMarkdown;
+byId('backup').onclick = async () => {
+  try {
+    const data = JSON.stringify(snapshot(),null,2);
+    const backup = vaultKey ? JSON.stringify(await seal(data, vaultKey, vault.salt)) : data;
+    downloadFile(backup, 'application/json', '.json');
+  } catch {
+    alert('Impossibile esportare il backup.');
+  }
+};
+byId('restore').onclick = () => byId('file').click();
+async function replaceWorkspace(data, secret, salt) {
+  const imported = decode(data);
+  if (notes.length && !confirm('Sostituire il quaderno attuale con il backup selezionato?')) return false;
+  const next = {
+    version:1, notes:imported,
+    current:imported.find(note => note.id === data.current)?.id ?? imported[0]?.id ?? null,
+    collapsed:Array.isArray(data.collapsed) ? data.collapsed : []
+  };
+  const serialized = JSON.stringify(next);
+  await pendingSave;
+  const encrypted = secret ? await seal(serialized, secret, salt) : null;
+  localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : serialized);
+  vault = encrypted;
+  vaultKey = secret;
+  loadWorkspace(next);
+  search.value = '';
+  render();
+  updateProtection();
+  status.textContent = encrypted ? 'Quaderno cifrato · Salvato' : 'Salvato su questo dispositivo';
+  return true;
+}
+byId('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data?.version === 2) {
+      importVault = data;
+      passwordPrompt('import');
+    } else {
+      await replaceWorkspace(data, vaultKey, vault?.salt);
+    }
+  } catch {
+    alert('Impossibile importare il backup. Verifica il file e lo spazio disponibile.');
+  }
+};
+const shortcuts = [
+  {key:'j', label:'Nuova nota', action:() => create(null)},
+  {key:'j', shift:true, label:'Nuova sottonota', action:() => { if (active()) create(current); }},
+  {key:'f', label:'Cerca nel quaderno', action:() => { search.focus(); search.select(); }},
+  {key:'s', label:'Salva', action:save},
+  {key:'k', shift:true, label:'Blocca il quaderno protetto', action:lockWorkspace}
+];
+const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
+for (const shortcut of shortcuts) {
+  const label = document.createElement('dt');
+  label.textContent = shortcut.label;
+  const value = document.createElement('dd');
+  const keycap = document.createElement('kbd');
+  keycap.textContent = [modifier, ...(shortcut.shift ? ['Maiusc'] : []), shortcut.key.toUpperCase()].join(' + ');
+  value.append(keycap);
+  byId('key-list').append(label,value);
+}
+byId('shortcuts').onclick = () => byId('keys').showModal();
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing || event.repeat ||
+      working || document.querySelector('dialog[open]')) return;
+  const shortcut = shortcuts.find(item => item.key === event.key.toLowerCase() && !!item.shift === event.shiftKey);
+  if (!shortcut || (shortcut.action === lockWorkspace && !vaultKey)) return;
+  event.preventDefault();
+  shortcut.action();
+});
+if (vault) {
+  notes = [];
+  current = null;
+  updateProtection();
+  render();
+  passwordPrompt('unlock');
+} else {
+  if (!active()) current = notes[0]?.id ?? null;
+  expandAncestors(active());
+  render();
+  if (storageIssue) status.textContent = 'Impossibile leggere il salvataggio locale.';
+  else save();
+}
+</script>
+</body>
+</html>
