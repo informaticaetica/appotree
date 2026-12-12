@@ -1,0 +1,10 @@
+bin/
+obj/
+published/
+dist/
+Dati/
+quaderno.json
+.build/
+.swiftpm/
+*.app/
+.DS_Store
