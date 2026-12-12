@@ -1,0 +1,24 @@
+[Setup]
+AppId=it.lucilio.appotree
+AppName=Appotree
+AppVersion=0.3.0
+DefaultDirName={localappdata}\Programs\Appotree
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=dist
+OutputBaseFilename=Appotree-Setup-0.3.0
+SetupIconFile=Appotree.ico
+UninstallDisplayIcon={app}\Appotree.exe
+Compression=lzma2/fast
+SolidCompression=yes
+WizardStyle=modern
+DisableProgramGroupPage=yes
+[Languages]
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+[Files]
+Source: "published\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+[Icons]
+Name: "{autoprograms}\Appotree"; Filename: "{app}\Appotree.exe"
+[Run]
+Filename: "{app}\Appotree.exe"; Description: "Avvia Appotree"; Flags: nowait postinstall skipifsilent
