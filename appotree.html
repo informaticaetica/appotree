@@ -2,9 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
+<meta name="application-version" content="0.2.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>appotree · Appunti</title>
+<title>appotree · Appunti · v0.2.0</title>
 <style>
 :root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
 *{box-sizing:border-box}
@@ -27,7 +28,7 @@ aside{display:flex;flex-direction:column}
 .navhead strong{font-size:.875rem}
 .search{width:calc(100% - 18px);margin:9px;padding:.32rem .5rem;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:.875rem}
 .excerpt{display:block;color:var(--dim);font-size:.82rem;white-space:normal;overflow-wrap:anywhere}.excerpt mark{background:#ffdf87;color:#202832}
-.rename-node{flex:1;min-width:0;width:100%;font-size:.875rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
+.rename-node{flex:1;min-width:0;width:100%;font-size:1rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
 .tree-help{padding:8px;color:var(--dim);background:var(--chrome);font-size:.8125rem;line-height:1.75}
 #tree{overflow:auto;padding:2px 6px 8px;flex:1}
 .row{display:flex;align-items:center;margin-left:var(--indent);border:1px solid transparent;min-width:0;margin-bottom:1px}
@@ -56,6 +57,12 @@ pre{background:#f1f5f8;border:1px solid var(--line);padding:10px;overflow:auto;w
 #empty{padding:18px;align-items:flex-start}
 .muted{color:var(--dim);margin:6px}
 dialog{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
+#archives{width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto}
+#archives p{font-size:.875rem;line-height:1.45}
+#archive-preview{max-height:21dvh;overflow-wrap:anywhere}
+#archive-status{color:#864000;font-weight:600}
+#archive-now{background:#20547b;color:white}
+#archives button{min-height:40px}
 dialog::backdrop{background:#173b5666}
 dialog h2{margin-top:0;font-size:1.25rem}
 select{max-width:100%;width:100%;padding:6px;margin:6px 0 16px;border:1px solid var(--line);background:white}
@@ -69,16 +76,30 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #divider:hover,#divider:focus-visible{background:#83a8be}
 .row{min-width:100px}
 .row .toggle{border:1px solid #8da1af;flex:0 0 17px;padding:0;margin-inline:3.5px;background:#f6fafc}
-@media(max-width:680px){.layout{min-height:65dvh}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
+.brand{flex-wrap:wrap;row-gap:4px}
+.brand small{display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:500;color:#d7eaf3}
+.layout{grid-template-rows:minmax(0,1fr) auto}
+.layout>aside,.layout>#divider{grid-row:1/3}
+.note-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 max(6px,env(safe-area-inset-bottom));min-width:0}
+.note-actions button{min-height:36px}
+#save-now{background:#20547b;color:white;border-color:#173b56;padding-inline:16px}
+#action-result{color:#173b56;font-size:.85rem}
+#action-result:empty{display:none}
+#storage-state{font-size:.77rem;letter-spacing:0;border-radius:12px;padding:2px 9px;background:#d7eaf3;color:#173b56}
+#storage-state[data-tone="online"]{background:#cbf5df;color:#104631}
+#storage-state[data-tone="pending"]{background:#fff0c1;color:#604300}
+#storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
+@media(max-width:680px),(max-width:950px) and (pointer:coarse){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno</div>
+  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno <small>v0.2.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
+    <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
     <button id="protect">Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="shortcuts">Scorciatoie</button>
-    <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
+    <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="archive-open" hidden>Backup e cestino</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -87,7 +108,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
     <div class="navhead"><strong>Albero delle note</strong><button id="new">+ Cartella</button></div>
     <input id="search" class="search" type="search" placeholder="Cerca nei titoli e nel testo…" aria-label="Cerca negli appunti">
     <nav id="tree" aria-label="Albero delle note"></nav>
-    <small class="tree-help">Per rinominare, soffermati sul nome con il mouse.<br>Nell’albero o nel titolo<br><kbd>Invio</kbd> Cartella allo stesso livello<br><kbd>Maiusc + Invio</kbd> Sottocartella<br><kbd>Tab</kbd> Indenta · <kbd>Maiusc + Tab</kbd> Risali</small>
+    <small class="tree-help">Per rinominare, fai clic o tocca il nome. Invio conferma, Esc annulla.<br>Nell’albero o nel titolo<br><kbd>Invio</kbd> Cartella allo stesso livello<br><kbd>Maiusc + Invio</kbd> Sottocartella<br><kbd>Tab</kbd> Indenta · <kbd>Maiusc + Tab</kbd> Risali</small>
   </aside>
   <div id="divider" role="separator" aria-label="Larghezza albero" aria-orientation="vertical" aria-valuemin="15" aria-valuemax="58" aria-valuenow="24" tabindex="0"></div>
   <main>
@@ -111,7 +132,36 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
     </div>
     <div class="doc" id="empty" hidden><h1>Il tuo quaderno è vuoto</h1><button class="primary" id="first">Crea una nota</button></div>
   </main>
+  <div class="note-actions" role="group" aria-label="Azioni nota">
+    <button id="save-now">Salva</button>
+    <button id="copy-note">Copia il contenuto della nota</button>
+    <span id="action-result" role="status"></span>
+  </div>
 </div>
+<dialog id="archives" aria-labelledby="archive-title">
+  <h2 id="archive-title">Backup e cestino</h2>
+  <p>Quaderno condiviso · 30 giorni di storico sul server</p>
+  <p id="archive-summary"></p>
+  <div class="actions">
+    <button id="archive-now">Crea backup adesso</button>
+    <button id="archive-current">Scarica quaderno</button>
+  </div>
+  <p id="archive-status" role="status"></p>
+  <label for="archive-list">Backup e gruppi di note eliminate</label>
+  <select id="archive-list"></select>
+  <div id="archive-detail" hidden>
+    <p id="archive-count"></p>
+    <label for="archive-note">Anteprima della nota</label>
+    <select id="archive-note"></select>
+    <pre id="archive-preview"></pre>
+    <div class="actions">
+      <button id="archive-download">Scarica copia</button>
+      <button id="archive-recover">Ripristina</button>
+    </div>
+  </div>
+  <p>Chi accede al quaderno condiviso può consultare e ripristinare lo storico. Le copie scaricate sono in formato JSON non cifrato.</p>
+  <button id="archive-close">Chiudi</button>
+</dialog>
 <dialog id="password-dialog" aria-labelledby="password-title">
   <form id="password-form">
     <h2 id="password-title"></h2>
@@ -202,6 +252,11 @@ let vault = null;
 let vaultKey = null;
 let pendingSave = Promise.resolve(true);
 let saveRevision = 0;
+const storageBadge = byId('storage-state');
+function showStorage(text, tone='local') {
+  storageBadge.dataset.tone = tone;
+  if (storageBadge.textContent !== text) storageBadge.textContent = text;
+}
 let working = false;
 let passwordMode = '';
 let importVault = null;
@@ -248,11 +303,28 @@ try {
   else if (stored) loadWorkspace(stored);
 } catch {
   storageIssue = true;
+  showStorage('Locale · errore','error');
 }
 const active = () => notes.find(note => note.id === current);
 const name = note => note.title.trim() || 'Senza titolo';
 const snapshot = () => ({version:1, notes, current, collapsed:[...collapsed]});
+const saveClock = new Intl.DateTimeFormat('it-IT', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+function confirmSaved(encrypted) {
+  status.textContent = (encrypted ? 'Quaderno cifrato · ' : '') + '✓ Salvato alle ' + saveClock.format(new Date());
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) {
+    for (const effect of status.getAnimations()) effect.cancel();
+    status.animate([{backgroundColor:'#c6ebd0'}, {backgroundColor:'transparent'}], {duration:700});
+  }
+}
 function save() {
+  if (shared) {
+    if (dirty()) {
+      lastEdit=Date.now();
+      showStorage('Online · da inviare','pending');
+      status.textContent=syncLabel.textContent='Condiviso · modifiche da inviare';
+    }
+    return Promise.resolve(true);
+  }
   if (vault && !vaultKey) return Promise.resolve(false);
   const revision = ++saveRevision;
   const data = JSON.stringify(snapshot());
@@ -264,15 +336,18 @@ function save() {
       const encrypted = secret ? await seal(data, secret, salt) : null;
       if (revision !== saveRevision) return true;
       localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : data);
+      showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
-      status.textContent = encrypted ? 'Quaderno cifrato · Salvato' : 'Salvato su questo dispositivo';
+      confirmSaved(!!encrypted);
       return true;
     } catch {
+      showStorage('Locale · non salvato','error');
       status.textContent = 'Salvataggio locale fallito. Esporta un backup.';
       return false;
     }
   };
   if (!secret) return perform();
+  showStorage('Locale · salvo…','pending');
   status.textContent = 'Salvataggio…';
   pendingSave = pendingSave.then(perform);
   return pendingSave;
@@ -354,9 +429,10 @@ byId('password-form').onsubmit = async event => {
       const secret = await derive(password, salt);
       const encrypted = await seal(JSON.stringify(snapshot()), secret, base64(salt));
       localStorage.setItem(key, JSON.stringify(encrypted));
+      showStorage('Salvato in locale');
       vault = encrypted;
       vaultKey = secret;
-      status.textContent = 'Quaderno cifrato · Salvato';
+      confirmSaved(true);
     } else {
       const result = await unseal(mode === 'unlock' ? vault : importVault, password);
       if (mode === 'import') {
@@ -364,8 +440,9 @@ byId('password-form').onsubmit = async event => {
         if (!await replaceWorkspace(result.data, vaultKey || result.secret, vault?.salt || importVault.salt)) return;
       } else {
         loadWorkspace(result.data);
+        showStorage('Salvato in locale');
         vaultKey = result.secret;
-        status.textContent = 'Quaderno cifrato · Salvato';
+        status.textContent = 'Quaderno sbloccato';
       }
     }
     updateProtection();
@@ -406,24 +483,47 @@ function rowButton(label, action, className) {
 }
 const divider = byId('divider');
 const layout = divider.parentElement;
-function resizeTree(percent) {
-  const width = Math.min(58, Math.max(15, percent));
-  layout.style.setProperty('--sidebar', width + '%');
-  divider.setAttribute('aria-valuenow', Math.round(width));
+const stacked = matchMedia('(max-width:680px),(max-width:950px) and (pointer:coarse)');
+let treeWidth = 24, treeHeight;
+function resizeTree(value) {
+  const verticalStack = stacked.matches;
+  const min = verticalStack ? 160 : 15;
+  const max = verticalStack ? Math.max(320, Math.round(innerHeight * .65)) : 58;
+  const size = Math.round(Math.min(max, Math.max(min, value)));
+  if (verticalStack) treeHeight = size;
+  else treeWidth = size;
+  layout.style.setProperty(verticalStack ? '--tree-height' : '--sidebar', size + (verticalStack ? 'px' : '%'));
+  divider.setAttribute('aria-valuemin', min);
+  divider.setAttribute('aria-valuemax', max);
+  divider.setAttribute('aria-valuenow', size);
+  divider.setAttribute('aria-valuetext', size + (verticalStack ? ' pixel' : '%'));
 }
+function syncDivider() {
+  divider.setAttribute('aria-orientation', stacked.matches ? 'horizontal' : 'vertical');
+  divider.setAttribute('aria-label', stacked.matches ? 'Altezza albero' : 'Larghezza albero');
+  resizeTree(stacked.matches ? treeHeight ?? Math.min(420, Math.max(240, innerHeight * .42)) : treeWidth);
+}
+syncDivider();
+window.addEventListener('resize', syncDivider);
+stacked.addEventListener('change', syncDivider);
+let startPosition, startHeight;
 divider.onpointerdown = event => {
   event.preventDefault();
+  startPosition = event.clientY;
+  startHeight = treeHeight;
   divider.setPointerCapture(event.pointerId);
 };
 divider.onpointermove = event => {
   if (!divider.hasPointerCapture(event.pointerId)) return;
+  if (stacked.matches) return resizeTree(startHeight + event.clientY - startPosition);
   const bounds = layout.getBoundingClientRect();
   resizeTree(100 * (event.clientX - bounds.left) / bounds.width);
 };
 divider.onkeydown = event => {
-  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  const keys = stacked.matches ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
+  if (!keys.includes(event.key)) return;
   event.preventDefault();
-  resizeTree(Number(divider.getAttribute('aria-valuenow')) + (event.key === 'ArrowLeft' ? -2 : 2));
+  resizeTree(Number(divider.getAttribute('aria-valuenow')) + (event.key === keys[0] ? -1 : 1) * (stacked.matches ? 16 : 2));
 };
 let searchCache = new WeakMap();
 function searchText(text) {
@@ -442,53 +542,45 @@ function noteBodyText(note) {
   searchCache.set(note, {html:note.html,text});
   return text;
 }
-function enableHoverRename(label, note) {
-  let timer;
-  const cancelTimer = () => clearTimeout(timer);
-  label.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || event.buttons) return;
-    timer = setTimeout(() => {
-      if (!label.isConnected || !label.matches(':hover') || document.querySelector('dialog[open],.rename-node')) return;
-      const row = label.parentElement;
-      const field = document.createElement('input');
-      field.className = 'rename-node';
-      field.setAttribute('aria-label', 'Rinomina nodo');
-      field.maxLength = title.maxLength;
-      field.value = note.title;
-      label.hidden = true;
-      row.append(field);
-      field.focus({preventScroll:true});
-      field.select();
-      let done = false;
-      function finish(commit, restoreFocus) {
-        if (done) return;
-        done = true;
-        const changed = commit && note.title !== field.value;
-        if (changed) {
-          note.title = field.value;
-          if (current === note.id) title.value = note.title;
-          if (active()) updateMetadata();
-          save();
-        }
-        field.remove();
-        label.hidden = false;
-        if (changed) {
-          // Wait for a click on another row to finish before rebuilding the tree.
-          if (restoreFocus) renderTree();
-          else setTimeout(() => { if (label.isConnected) renderTree(); }, 180);
-        }
-        if (restoreFocus) byId(label.id)?.focus({preventScroll:true});
-      }
-      field.onblur = () => finish(true, false);
-      field.onkeydown = event => {
-        if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        finish(event.key === 'Enter', true);
-      };
-    }, 850);
-  });
-  for (const event of ['pointerleave','pointerdown','keydown']) label.addEventListener(event, cancelTimer);
+function beginRename(label, note) {
+  if (!label || document.querySelector('dialog[open],.rename-node')) return;
+  const row = label.parentElement;
+  const field = document.createElement('input');
+  field.className = 'rename-node';
+  field.setAttribute('aria-label', 'Rinomina nodo');
+  field.maxLength = title.maxLength;
+  field.value = note.title;
+  label.hidden = true;
+  row.append(field);
+  field.focus({preventScroll:true});
+  field.select();
+  let done = false;
+  function finish(commit, restoreFocus) {
+    if (done) return;
+    done = true;
+    const changed = commit && note.title !== field.value;
+    if (changed) {
+      note.title = field.value;
+      if (current === note.id) title.value = note.title;
+      if (active()) updateMetadata();
+      save();
+    }
+    field.remove();
+    label.hidden = false;
+    if (changed) {
+      // Wait for a click on another row to finish before rebuilding the tree.
+      if (restoreFocus) renderTree();
+      else setTimeout(() => { if (label.isConnected) renderTree(); }, 180);
+    }
+    if (restoreFocus) byId(label.id)?.focus({preventScroll:true});
+  }
+  field.onblur = () => finish(true, false);
+  field.onkeydown = event => {
+    if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    finish(event.key === 'Enter', true);
+  };
 }
 function renderTree() {
   const {index, children} = structure();
@@ -518,7 +610,8 @@ function renderTree() {
     }
     const label = rowButton(isSearch ? pathTo(note,index) : name(note), () => {
       openNote(note.id);
-      tree.querySelector('[aria-current="page"]')?.focus();
+      // Opening the note rebuilds the tree, so use the new label.
+      beginRename(byId(label.id), note);
     }, 'label');
     if (excerpt) {
       const match = document.createElement('mark');
@@ -542,7 +635,6 @@ function renderTree() {
     };
     if (note.id === current) label.setAttribute('aria-current','page');
     label.id = 'node-label-' + note.id;
-    enableHoverRename(label, note);
     row.append(label);
     fragment.append(row);
   }
@@ -650,6 +742,49 @@ function capture() {
   if (search.value) renderTree();
   save();
 }
+let feedbackTimer;
+function actionFeedback(message) {
+  clearTimeout(feedbackTimer);
+  byId('action-result').textContent = message;
+  feedbackTimer = setTimeout(() => { byId('action-result').textContent = ''; }, 3500);
+}
+byId('save-now').onclick = async () => {
+  const note = active();
+  if (!note || (vault && !vaultKey)) return;
+  note.title = title.value;
+  note.html = clean(editor.innerHTML);
+  if (shared) {
+    if (syncing) await syncing;
+    const ok=await syncNow();
+    actionFeedback(ok?'Sincronizzato':syncLabel.textContent);
+    return;
+  }
+  const result = save();
+  const revision = saveRevision;
+  const ok = await result;
+  if (revision === saveRevision) actionFeedback(ok ? 'Salvato sul dispositivo' : 'Salvataggio fallito. Esporta un backup.');
+};
+byId('copy-note').onclick = async () => {
+  if (!active() || (vault && !vaultKey)) return;
+  const text = editor.innerText;
+  if (!text.trim()) return actionFeedback('La nota è vuota.');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(field);
+    let copied = false;
+    try {
+      field.select();
+      copied = document.execCommand('copy');
+    } catch {} finally { field.remove(); }
+    if (!copied) return actionFeedback('Copia non riuscita. Seleziona il testo e copialo manualmente.');
+  }
+  actionFeedback('Testo copiato');
+};
 search.oninput = renderTree;
 title.oninput = () => {
   active().title = title.value;
@@ -706,7 +841,7 @@ byId('remove').onclick = () => {
   const note = active();
   const removed = descendants(current,structure().children);
   const message = removed.size > 1 ? ' e le sue ' + (removed.size-1) + ' sottonote' : '';
-  if (!confirm('Eliminare “' + name(note) + '”' + message + '?')) return;
+  if (!confirm('Eliminare “' + name(note) + '”' + message + '?' + (shared?' Le note già sincronizzate saranno nel cestino per 30 giorni.':' La rimozione dal quaderno locale è definitiva.'))) return;
   notes = notes.filter(item => !removed.has(item.id));
   for (const id of removed) collapsed.delete(id);
   settings.close();
@@ -817,6 +952,7 @@ byId('backup').onclick = async () => {
 };
 byId('restore').onclick = () => byId('file').click();
 async function replaceWorkspace(data, secret, salt) {
+  if (shared) return false;
   const imported = decode(data);
   if (notes.length && !confirm('Sostituire il quaderno attuale con il backup selezionato?')) return false;
   const next = {
@@ -826,15 +962,17 @@ async function replaceWorkspace(data, secret, salt) {
   };
   const serialized = JSON.stringify(next);
   await pendingSave;
+  if (shared) return false;
   const encrypted = secret ? await seal(serialized, secret, salt) : null;
   localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : serialized);
+  showStorage('Salvato in locale');
   vault = encrypted;
   vaultKey = secret;
   loadWorkspace(next);
   search.value = '';
   render();
   updateProtection();
-  status.textContent = encrypted ? 'Quaderno cifrato · Salvato' : 'Salvato su questo dispositivo';
+  confirmSaved(!!encrypted);
   return true;
 }
 byId('file').onchange = async event => {
@@ -879,6 +1017,248 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   shortcut.action();
 });
+const shareButton = byId('share-book');
+const syncLabel = byId('sync-label');
+const endpoint = 'https://lucilio.it/wp-json/appotree/v1/marco';
+let shared = false, personal, baseline = [], remoteRev = -1, syncing, lastEdit = 0;
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const dirty = () => shared && !same(notes,baseline);
+function mergePart(base,a,b) {
+  if (a===b || b===base) return a;
+  if (a===base) return b;
+  function change(value) {
+    let i=0, j=0;
+    while (i<base.length && base[i]===value[i]) i++;
+    while (j<base.length-i && j<value.length-i && base.at(-1-j)===value.at(-1-j)) j++;
+    return {start:i,end:base.length-j,text:value.slice(i,value.length-j)};
+  }
+  const [x,y]=[change(a),change(b)].sort((u,v)=>u.start-v.start);
+  if (x.end>y.start || x.start===y.start) return null;
+  if (/[<>&]/.test(x.text+y.text+base.slice(x.start,x.end)+base.slice(y.start,y.end))) return null;
+  return base.slice(0,x.start)+x.text+base.slice(x.end,y.start)+y.text+base.slice(y.end);
+}
+function reconcile(before,local,remote) {
+  const [old,mine,theirs]=[before,local,remote].map(list=>new Map(list.map(n=>[n.id,n])));
+  const result=[];
+  for (const id of new Set([...theirs.keys(),...mine.keys()])) {
+    const o=old.get(id), a=mine.get(id), b=theirs.get(id);
+    if (same(a,b)||same(o,a)) { if(b) result.push({...b}); continue; }
+    if (same(o,b)) { if(a) result.push({...a}); continue; }
+    if (o && a && b) {
+      const html=mergePart(o.html,a.html,b.html), title=mergePart(o.title,a.title,b.title);
+      const parent=a.parent===o.parent ? b.parent : a.parent;
+      if (html!==null && title!==null && title.length<=160 && (a.parent===b.parent || a.parent===o.parent || b.parent===o.parent) && clean(html)===html) {
+        result.push({id,parent,title,html}); continue;
+      }
+    }
+    if (b) result.push({...b});
+    if (a) result.push({...a,id:b?crypto.randomUUID():id,title:('Copia in conflitto · '+a.title).slice(0,160)});
+    syncLabel.textContent='Modifiche sovrapposte. Controlla le copie.';
+    actionFeedback('Modifiche simultanee. Conservata la versione modificata.');
+  }
+  const index=new Map(result.map(n=>[n.id,n]));
+  for(const n of result) {
+    const seen=new Set([n.id]);
+    let p=n.parent;
+    while(p!==null) {
+      if(seen.has(p)||!index.has(p)){n.parent=null;break;}
+      seen.add(p);p=index.get(p).parent;
+    }
+  }
+  return result;
+}
+async function requestBook(payload) {
+  const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'Content-Type':'application/json','X-Appotree':'1'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+  if (!response.ok && response.status!==409) throw Error(response.status===404?'Servizio da attivare in WordPress.':response.status===403?'Riapri la pagina con la password.':response.status===413?'Quaderno troppo grande. Esporta un backup.':'Connessione interrotta. Riprovo.');
+  const data=await response.json();
+  if (!Number.isInteger(data.rev)) throw Error('Risposta non valida.');
+  if (data.notes) data.notes=decode({version:1,notes:data.notes});
+  return data;
+}
+function refreshShared(next) {
+  const was=active();
+  notes=next;
+  if (!active()) current=notes[0]?.id ?? null;
+  if (same(was,active())) {renderTree();if(active())updateMetadata();return;}
+  const focus=document.activeElement, pos=title.selectionStart;
+  const selection=window.getSelection();
+  let offset=0;
+  if (focus===editor && selection.rangeCount && editor.contains(selection.focusNode)) {
+    const r=document.createRange(); r.selectNodeContents(editor); r.setEnd(selection.focusNode,selection.focusOffset);offset=r.toString().length;
+  }
+  render();
+  if (focus===title) title.setSelectionRange(pos,pos);
+  if (focus===editor && active()) {
+    const walk=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+    while(walk.nextNode()){
+      const node=walk.currentNode;
+      if(offset<=node.length){selection.collapse(node,offset);break;}
+      offset-=node.length;
+    }
+  }
+}
+async function exchange() {
+  const sent=dirty()?structuredClone(notes):undefined;
+  const data=await requestBook({rev:remoteRev,notes:sent});
+  if (!shared) return false;
+  if (data.notes) {
+    if (Date.now()-lastEdit<650 || document.querySelector('dialog[open],.rename-node')) return false;
+    const next=reconcile(baseline,notes,data.notes);
+    if (!same(next,notes)) refreshShared(next);
+    baseline=data.notes;
+  } else if (sent) baseline=sent;
+  remoteRev=data.rev;
+  if (dirty()) showStorage('Online · da inviare','pending');
+  else showStorage('Salvato online','online');
+  syncLabel.textContent=dirty()?'Invio modifiche…':'Condiviso · sincronizzato';
+  status.textContent=syncLabel.textContent;
+  return !dirty();
+}
+function syncNow() {
+  if (!syncing) syncing=exchange().catch(e=>{
+    showStorage(dirty()?'Online · non inviato':'Online · errore sync','error');
+    syncLabel.textContent=e.message+' '+(dirty()?'Modifiche non inviate.':'');
+    return false;
+  }).finally(()=>{syncing=null;});
+  return syncing;
+}
+const archives=byId('archives'), historyList=byId('archive-list'), historyNote=byId('archive-note');
+const archiveMessage=byId('archive-status');
+let chosenCopy=null, archiveBusy=false;
+const archiveKind={daily:'Automatico',manual:'Manuale',restore:'Prima del ripristino',trash:'Cestino'};
+const archiveTime=t=>new Date(Number(t)*1000).toLocaleString('it-IT',{timeZone:'Europe/Rome'});
+async function archiveApi(op,extra={}) {
+  const res=await fetch(endpoint+'-archives',{method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'Content-Type':'application/json','X-Appotree':'1'},body:JSON.stringify({op,...extra}),signal:AbortSignal.timeout(20000)});
+  if(!res.ok) throw Error(res.status===409?'Il quaderno è cambiato. Chiudi, sincronizza e riprova.':res.status===404?(op==='read'?'Copia scaduta o non disponibile.':'Backup non ancora attivo sul server.'):res.status===403?'Riapri la pagina con la password.':'Errore del servizio di backup.');
+  return res.json();
+}
+async function archiveTask(task) {
+  if(archiveBusy || !shared) return;
+  archiveBusy=true;
+  const controls=archives.querySelectorAll('button,select');
+  controls.forEach(c=>c.disabled=true);
+  archiveMessage.textContent='Operazione in corso…';
+  try {archiveMessage.textContent=await task()||'';}
+  catch(e){archiveMessage.textContent=e.message;}
+  finally {archiveBusy=false;controls.forEach(c=>c.disabled=false);}
+}
+function localizeTrash(items,live) {
+  const existing=new Set(live.map(n=>n.id));
+  const map=new Map(items.map(n=>[n.id,existing.has(n.id)?crypto.randomUUID():n.id]));
+  return items.map(n=>({...n,id:map.get(n.id),parent:map.get(n.parent)??(existing.has(n.parent)?n.parent:null)}));
+}
+function resetCopy(){
+  chosenCopy=null;byId('archive-detail').hidden=true;
+  historyNote.replaceChildren();byId('archive-preview').textContent='';
+}
+async function listCopies() {
+  resetCopy();historyList.replaceChildren(new Option('Seleziona una copia',''));
+  const {ids,next}=await archiveApi('list');
+  let last;
+  for(const id of ids) {
+    const [ts,kind]=id.split('_');
+    if(!last && kind!=='trash') last=ts;
+    historyList.add(new Option(archiveKind[kind]+' · '+archiveTime(ts),id));
+  }
+  byId('archive-summary').textContent=(last?'Ultimo backup del '+archiveTime(last):'Nessun backup disponibile')+
+    (next?' · Prossima esecuzione prevista il '+archiveTime(next)+' (ora italiana)':' · Pianificazione da verificare');
+}
+byId('archive-open').onclick=()=>{
+  if(!shared || archives.open)return;
+  archives.showModal();resetCopy();historyList.replaceChildren();byId('archive-summary').textContent='';
+  archiveTask(async()=>{if(syncing)await syncing;await listCopies();});
+};
+archives.oncancel=e=>{if(archiveBusy)e.preventDefault();};
+archives.onclose=()=>{resetCopy();historyList.replaceChildren();};
+byId('archive-close').onclick=()=>archives.close();
+byId('archive-current').onclick=()=>byId('backup').onclick();
+byId('archive-now').onclick=()=>archiveTask(async()=>{
+  if(dirty() && !await syncNow()) throw Error('Modifiche in attesa. Chiudi e attendi la sincronizzazione.');
+  await archiveApi('manual',{rev:remoteRev});await listCopies();return 'Backup creato e verificato.';
+});
+historyNote.onchange=()=>{
+  const n=chosenCopy?.notes[historyNote.selectedIndex];
+  byId('archive-preview').textContent=n?noteBodyText(n)||'Nota vuota':'Quaderno vuoto';
+};
+historyList.onchange=()=>archiveTask(async()=>{
+  resetCopy();
+  const id=historyList.value;
+  if(!id)return;
+  const raw=await archiveApi('read',{id});
+  const trash=id.includes('_trash_');
+  const items=decode({version:1,notes:trash?localizeTrash(raw.notes,[]):raw.notes});
+  chosenCopy={id,trash,notes:items,original:raw.notes};
+  items.forEach((n,i)=>historyNote.add(new Option(name(n),String(i))));
+  byId('archive-count').textContent=items.length+' note · '+(trash?'Il recupero aggiunge il gruppo al quaderno.':'Il ripristino sostituisce tutto il quaderno condiviso.');
+  byId('archive-recover').textContent=trash?'Recupera gruppo':'Ripristina quaderno';
+  historyNote.onchange();byId('archive-detail').hidden=false;
+});
+byId('archive-download').onclick=()=>{
+  if(chosenCopy)downloadFile(JSON.stringify({version:1,notes:chosenCopy.notes},null,2),'application/json','-'+chosenCopy.id+'.json');
+};
+byId('archive-recover').onclick=()=>archiveTask(async()=>{
+  if(!chosenCopy)return;
+  if(dirty())throw Error('Modifiche in attesa. Chiudi e attendi la sincronizzazione.');
+  const {trash,original,notes:items}=chosenCopy;
+  const next=trash?decode({version:1,notes:notes.concat(localizeTrash(original,notes))}):items;
+  if(!confirm((trash?'Aggiungere al quaderno le '+items.length+' note selezionate?':'Sostituire tutto il quaderno condiviso con questa copia di '+items.length+' note?')+' La modifica sarà visibile a tutti. Prima verrà salvata una copia di sicurezza.'))return 'Operazione annullata.';
+  const rev=remoteRev;
+  await archiveApi('restore',{rev});
+  const reply=await requestBook({rev,notes:next});
+  if(reply.notes || reply.rev!==rev+1) throw Error('Un altro dispositivo ha modificato il quaderno. Ripristino annullato. Chiudi e sincronizza.');
+  baseline=structuredClone(next);remoteRev=reply.rev;
+  search.value='';collapsed.clear();loadWorkspace({version:1,notes:next,current});render();
+  showStorage('Salvato online','online');status.textContent=syncLabel.textContent='Condiviso · sincronizzato';
+  resetCopy();archives.close();actionFeedback(trash?'Note recuperate':'Quaderno ripristinato');
+});
+
+shareButton.hidden=location.origin!=='https://lucilio.it' && window.origin!=='https://lucilio.it';
+shareButton.onclick=async()=>{
+  if(working || storageIssue) return;
+  if (!shared && vault && !vaultKey) return;
+  if(!shared && !confirm('Aprire il quaderno condiviso? Chi conosce la password della pagina può leggere, modificare ed eliminare le note condivise. Il quaderno personale resta sul dispositivo.')) return;
+  working=true;
+  document.querySelector('.layout').inert=true;
+  document.querySelector('.menubar').inert=true;
+  try {
+    if(shared){
+      if(syncing) await syncing;
+      if(dirty() && !await syncNow()) {alert('Modifiche non inviate. Riprova o esporta un backup prima di uscire.');return;}
+      shared=false;
+      byId('archive-open').hidden=true;
+      loadWorkspace(personal.data);
+      vault=personal.vault;vaultKey=personal.vaultKey;
+      showStorage(personal.badge, personal.tone);
+      personal=null;baseline=[];remoteRev=-1;
+      shareButton.textContent='Apri condiviso';
+      syncLabel.textContent='';
+      byId('restore').hidden=false;
+      updateProtection();
+      status.textContent='Quaderno personale';
+    }else{
+      await pendingSave;
+      const data=await requestBook({rev:-1});
+      if(!data.notes) throw Error('Quaderno non disponibile');
+      personal={data:snapshot(),vault,vaultKey,badge:storageBadge.textContent,tone:storageBadge.dataset.tone};
+      vault=null;vaultKey=null;
+      shared=true;
+      byId('archive-open').hidden=false;
+      showStorage('Salvato online','online');
+      baseline=data.notes;remoteRev=data.rev;
+      loadWorkspace({version:1,notes:baseline});
+      byId('protect').hidden=byId('lock').hidden=byId('restore').hidden=true;
+      shareButton.textContent='Torna al personale';
+      syncLabel.textContent=status.textContent='Condiviso · sincronizzato';
+    }
+    editor.replaceChildren(); title.value='';search.value='';actionFeedback('');render();
+  }catch(e){syncLabel.textContent=e.message;}
+  finally{working=false;document.querySelector('.layout').inert=false;document.querySelector('.menubar').inert=false;}
+};
+setInterval(()=>{if(shared && !working && (!document.hidden || dirty()) && !document.querySelector('dialog[open]')) syncNow();},3000);
+window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});
+
 if (vault) {
   notes = [];
   current = null;
@@ -895,3 +1275,4 @@ if (vault) {
 </script>
 </body>
 </html>
+

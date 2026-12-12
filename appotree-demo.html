@@ -2,9 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
+<meta name="application-version" content="0.2.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appotree · demo</title>
+<title>Appotree · demo · v0.2.0</title>
 <style>
 :root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
 *{box-sizing:border-box}
@@ -27,7 +28,7 @@ aside{display:flex;flex-direction:column}
 .navhead strong{font-size:.875rem}
 .search{width:calc(100% - 18px);margin:9px;padding:.32rem .5rem;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:.875rem}
 .excerpt{display:block;color:var(--dim);font-size:.82rem;white-space:normal;overflow-wrap:anywhere}.excerpt mark{background:#ffdf87;color:#202832}
-.rename-node{flex:1;min-width:0;width:100%;font-size:.875rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
+.rename-node{flex:1;min-width:0;width:100%;font-size:1rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
 .tree-help{padding:8px;color:var(--dim);background:var(--chrome);font-size:.8125rem;line-height:1.75}
 #tree{overflow:auto;padding:2px 6px 8px;flex:1}
 .row{display:flex;align-items:center;margin-left:var(--indent);border:1px solid transparent;min-width:0;margin-bottom:1px}
@@ -69,12 +70,25 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #divider:hover,#divider:focus-visible{background:#83a8be}
 .row{min-width:100px}
 .row .toggle{border:1px solid #8da1af;flex:0 0 17px;padding:0;margin-inline:3.5px;background:#f6fafc}
-@media(max-width:680px){.layout{min-height:65dvh}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
+.brand{flex-wrap:wrap;row-gap:4px}
+.brand small{display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:500;color:#d7eaf3}
+.layout{grid-template-rows:minmax(0,1fr) auto}
+.layout>aside,.layout>#divider{grid-row:1/3}
+.note-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 max(6px,env(safe-area-inset-bottom));min-width:0}
+.note-actions button{min-height:36px}
+#save-now{background:#20547b;color:white;border-color:#173b56;padding-inline:16px}
+#action-result{color:#173b56;font-size:.85rem}
+#action-result:empty{display:none}
+#storage-state{font-size:.77rem;letter-spacing:0;border-radius:12px;padding:2px 9px;background:#d7eaf3;color:#173b56}
+#storage-state[data-tone="online"]{background:#cbf5df;color:#104631}
+#storage-state[data-tone="pending"]{background:#fff0c1;color:#604300}
+#storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
+@media(max-width:680px),(max-width:950px) and (pointer:coarse){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>appotree · demo</div>
+  <div class="brand"><span aria-hidden="true">a</span>appotree · demo <small>v0.2.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="protect">Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="shortcuts">Scorciatoie</button>
@@ -87,7 +101,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
     <div class="navhead"><strong>Albero delle note</strong><button id="new">+ Cartella</button></div>
     <input id="search" class="search" type="search" placeholder="Cerca nei titoli e nel testo…" aria-label="Cerca negli appunti">
     <nav id="tree" aria-label="Albero delle note"></nav>
-    <small class="tree-help">Per rinominare, soffermati sul nome con il mouse.<br>Nell’albero o nel titolo<br><kbd>Invio</kbd> Cartella allo stesso livello<br><kbd>Maiusc + Invio</kbd> Sottocartella<br><kbd>Tab</kbd> Indenta · <kbd>Maiusc + Tab</kbd> Risali</small>
+    <small class="tree-help">Per rinominare, fai clic o tocca il nome. Invio conferma, Esc annulla.<br>Nell’albero o nel titolo<br><kbd>Invio</kbd> Cartella allo stesso livello<br><kbd>Maiusc + Invio</kbd> Sottocartella<br><kbd>Tab</kbd> Indenta · <kbd>Maiusc + Tab</kbd> Risali</small>
   </aside>
   <div id="divider" role="separator" aria-label="Larghezza albero" aria-orientation="vertical" aria-valuemin="15" aria-valuemax="58" aria-valuenow="24" tabindex="0"></div>
   <main>
@@ -115,6 +129,11 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
     </div>
     <div class="doc" id="empty" hidden><h1>Il tuo quaderno è vuoto</h1><button class="primary" id="first">Crea una nota</button></div>
   </main>
+  <div class="note-actions" role="group" aria-label="Azioni nota">
+    <button id="save-now">Salva</button>
+    <button id="copy-note">Copia il contenuto della nota</button>
+    <span id="action-result" role="status"></span>
+  </div>
 </div>
 <dialog id="password-dialog" aria-labelledby="password-title">
   <form id="password-form">
@@ -245,6 +264,11 @@ let vault = null;
 let vaultKey = null;
 let pendingSave = Promise.resolve(true);
 let saveRevision = 0;
+const storageBadge = byId('storage-state');
+function showStorage(text, tone='local') {
+  storageBadge.dataset.tone = tone;
+  if (storageBadge.textContent !== text) storageBadge.textContent = text;
+}
 let working = false;
 let passwordMode = '';
 let importVault = null;
@@ -291,6 +315,7 @@ try {
   else if (stored) loadWorkspace(stored);
 } catch {
   storageIssue = true;
+  showStorage('Locale · errore','error');
 }
 const active = () => notes.find(note => note.id === current);
 const name = note => note.title.trim() || 'Senza titolo';
@@ -307,15 +332,18 @@ function save() {
       const encrypted = secret ? await seal(data, secret, salt) : null;
       if (revision !== saveRevision) return true;
       localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : data);
+      showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       status.textContent = encrypted ? 'Quaderno cifrato · Salvato' : 'Salvato su questo dispositivo';
       return true;
     } catch {
+      showStorage('Locale · non salvato','error');
       status.textContent = 'Salvataggio locale fallito. Esporta un backup.';
       return false;
     }
   };
   if (!secret) return perform();
+  showStorage('Locale · salvo…','pending');
   status.textContent = 'Salvataggio…';
   pendingSave = pendingSave.then(perform);
   return pendingSave;
@@ -397,6 +425,7 @@ byId('password-form').onsubmit = async event => {
       const secret = await derive(password, salt);
       const encrypted = await seal(JSON.stringify(snapshot()), secret, base64(salt));
       localStorage.setItem(key, JSON.stringify(encrypted));
+      showStorage('Salvato in locale');
       vault = encrypted;
       vaultKey = secret;
       status.textContent = 'Quaderno cifrato · Salvato';
@@ -407,6 +436,7 @@ byId('password-form').onsubmit = async event => {
         if (!await replaceWorkspace(result.data, vaultKey || result.secret, vault?.salt || importVault.salt)) return;
       } else {
         loadWorkspace(result.data);
+        showStorage('Salvato in locale');
         vaultKey = result.secret;
         status.textContent = 'Quaderno cifrato · Salvato';
       }
@@ -449,24 +479,47 @@ function rowButton(label, action, className) {
 }
 const divider = byId('divider');
 const layout = divider.parentElement;
-function resizeTree(percent) {
-  const width = Math.min(58, Math.max(15, percent));
-  layout.style.setProperty('--sidebar', width + '%');
-  divider.setAttribute('aria-valuenow', Math.round(width));
+const stacked = matchMedia('(max-width:680px),(max-width:950px) and (pointer:coarse)');
+let treeWidth = 24, treeHeight;
+function resizeTree(value) {
+  const verticalStack = stacked.matches;
+  const min = verticalStack ? 160 : 15;
+  const max = verticalStack ? Math.max(320, Math.round(innerHeight * .65)) : 58;
+  const size = Math.round(Math.min(max, Math.max(min, value)));
+  if (verticalStack) treeHeight = size;
+  else treeWidth = size;
+  layout.style.setProperty(verticalStack ? '--tree-height' : '--sidebar', size + (verticalStack ? 'px' : '%'));
+  divider.setAttribute('aria-valuemin', min);
+  divider.setAttribute('aria-valuemax', max);
+  divider.setAttribute('aria-valuenow', size);
+  divider.setAttribute('aria-valuetext', size + (verticalStack ? ' pixel' : '%'));
 }
+function syncDivider() {
+  divider.setAttribute('aria-orientation', stacked.matches ? 'horizontal' : 'vertical');
+  divider.setAttribute('aria-label', stacked.matches ? 'Altezza albero' : 'Larghezza albero');
+  resizeTree(stacked.matches ? treeHeight ?? Math.min(420, Math.max(240, innerHeight * .42)) : treeWidth);
+}
+syncDivider();
+window.addEventListener('resize', syncDivider);
+stacked.addEventListener('change', syncDivider);
+let startPosition, startHeight;
 divider.onpointerdown = event => {
   event.preventDefault();
+  startPosition = event.clientY;
+  startHeight = treeHeight;
   divider.setPointerCapture(event.pointerId);
 };
 divider.onpointermove = event => {
   if (!divider.hasPointerCapture(event.pointerId)) return;
+  if (stacked.matches) return resizeTree(startHeight + event.clientY - startPosition);
   const bounds = layout.getBoundingClientRect();
   resizeTree(100 * (event.clientX - bounds.left) / bounds.width);
 };
 divider.onkeydown = event => {
-  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  const keys = stacked.matches ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
+  if (!keys.includes(event.key)) return;
   event.preventDefault();
-  resizeTree(Number(divider.getAttribute('aria-valuenow')) + (event.key === 'ArrowLeft' ? -2 : 2));
+  resizeTree(Number(divider.getAttribute('aria-valuenow')) + (event.key === keys[0] ? -1 : 1) * (stacked.matches ? 16 : 2));
 };
 let searchCache = new WeakMap();
 function searchText(text) {
@@ -485,53 +538,45 @@ function noteBodyText(note) {
   searchCache.set(note, {html:note.html,text});
   return text;
 }
-function enableHoverRename(label, note) {
-  let timer;
-  const cancelTimer = () => clearTimeout(timer);
-  label.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || event.buttons) return;
-    timer = setTimeout(() => {
-      if (!label.isConnected || !label.matches(':hover') || document.querySelector('dialog[open],.rename-node')) return;
-      const row = label.parentElement;
-      const field = document.createElement('input');
-      field.className = 'rename-node';
-      field.setAttribute('aria-label', 'Rinomina nodo');
-      field.maxLength = title.maxLength;
-      field.value = note.title;
-      label.hidden = true;
-      row.append(field);
-      field.focus({preventScroll:true});
-      field.select();
-      let done = false;
-      function finish(commit, restoreFocus) {
-        if (done) return;
-        done = true;
-        const changed = commit && note.title !== field.value;
-        if (changed) {
-          note.title = field.value;
-          if (current === note.id) title.value = note.title;
-          if (active()) updateMetadata();
-          save();
-        }
-        field.remove();
-        label.hidden = false;
-        if (changed) {
-          // Wait for a click on another row to finish before rebuilding the tree.
-          if (restoreFocus) renderTree();
-          else setTimeout(() => { if (label.isConnected) renderTree(); }, 180);
-        }
-        if (restoreFocus) byId(label.id)?.focus({preventScroll:true});
-      }
-      field.onblur = () => finish(true, false);
-      field.onkeydown = event => {
-        if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        finish(event.key === 'Enter', true);
-      };
-    }, 850);
-  });
-  for (const event of ['pointerleave','pointerdown','keydown']) label.addEventListener(event, cancelTimer);
+function beginRename(label, note) {
+  if (!label || document.querySelector('dialog[open],.rename-node')) return;
+  const row = label.parentElement;
+  const field = document.createElement('input');
+  field.className = 'rename-node';
+  field.setAttribute('aria-label', 'Rinomina nodo');
+  field.maxLength = title.maxLength;
+  field.value = note.title;
+  label.hidden = true;
+  row.append(field);
+  field.focus({preventScroll:true});
+  field.select();
+  let done = false;
+  function finish(commit, restoreFocus) {
+    if (done) return;
+    done = true;
+    const changed = commit && note.title !== field.value;
+    if (changed) {
+      note.title = field.value;
+      if (current === note.id) title.value = note.title;
+      if (active()) updateMetadata();
+      save();
+    }
+    field.remove();
+    label.hidden = false;
+    if (changed) {
+      // Wait for a click on another row to finish before rebuilding the tree.
+      if (restoreFocus) renderTree();
+      else setTimeout(() => { if (label.isConnected) renderTree(); }, 180);
+    }
+    if (restoreFocus) byId(label.id)?.focus({preventScroll:true});
+  }
+  field.onblur = () => finish(true, false);
+  field.onkeydown = event => {
+    if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    finish(event.key === 'Enter', true);
+  };
 }
 function renderTree() {
   const {index, children} = structure();
@@ -561,7 +606,8 @@ function renderTree() {
     }
     const label = rowButton(isSearch ? pathTo(note,index) : name(note), () => {
       openNote(note.id);
-      tree.querySelector('[aria-current="page"]')?.focus();
+      // Opening the note rebuilds the tree, so use the new label.
+      beginRename(byId(label.id), note);
     }, 'label');
     if (excerpt) {
       const match = document.createElement('mark');
@@ -585,7 +631,6 @@ function renderTree() {
     };
     if (note.id === current) label.setAttribute('aria-current','page');
     label.id = 'node-label-' + note.id;
-    enableHoverRename(label, note);
     row.append(label);
     fragment.append(row);
   }
@@ -710,6 +755,43 @@ function capture() {
   if (search.value) renderTree();
   save();
 }
+let feedbackTimer;
+function actionFeedback(message) {
+  clearTimeout(feedbackTimer);
+  byId('action-result').textContent = message;
+  feedbackTimer = setTimeout(() => { byId('action-result').textContent = ''; }, 3500);
+}
+byId('save-now').onclick = async () => {
+  const note = active();
+  if (!note || (vault && !vaultKey)) return;
+  note.title = title.value;
+  note.html = clean(editor.innerHTML);
+  const result = save();
+  const revision = saveRevision;
+  const ok = await result;
+  if (revision === saveRevision) actionFeedback(ok ? 'Salvato sul dispositivo' : 'Salvataggio fallito. Esporta un backup.');
+};
+byId('copy-note').onclick = async () => {
+  if (!active() || (vault && !vaultKey)) return;
+  const text = editor.innerText;
+  if (!text.trim()) return actionFeedback('La nota è vuota.');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(field);
+    let copied = false;
+    try {
+      field.select();
+      copied = document.execCommand('copy');
+    } catch {} finally { field.remove(); }
+    if (!copied) return actionFeedback('Copia non riuscita. Seleziona il testo e copialo manualmente.');
+  }
+  actionFeedback('Testo copiato');
+};
 search.oninput = renderTree;
 title.oninput = () => {
   active().title = title.value;
@@ -888,6 +970,7 @@ async function replaceWorkspace(data, secret, salt) {
   await pendingSave;
   const encrypted = secret ? await seal(serialized, secret, salt) : null;
   localStorage.setItem(key, encrypted ? JSON.stringify(encrypted) : serialized);
+  showStorage('Salvato in locale');
   vault = encrypted;
   vaultKey = secret;
   loadWorkspace(next);
