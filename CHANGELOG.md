@@ -1,0 +1,60 @@
+# Appotree Web · Registro delle modifiche
+
+Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
+
+## 0.9.6 · 13 dicembre 2026
+
+- Separata l’amministrazione degli account dagli spazi personali. Il pannello `/?admin=1` mostra richieste beta, stato di attivazione e ultimo accesso.
+- L’amministratore può registrare un indirizzo e inviare un link monouso valido 48 ore. Il destinatario sceglie la password. Il reinvio sostituisce il link precedente.
+- Resta disponibile il codice manuale. La conferma del server di posta indica che ha accettato il messaggio. La consegna in casella va verificata.
+
+## 0.9.5
+
+- Aggiunte anteprima e ripristino di titolo e testo dal menu della nota. Fino a dieci versioni precedenti per nota, secondo la capacità disponibile.
+- Inclusa la cronologia nei backup e negli spazi cifrati.
+
+## 0.9.4
+
+- Versione beta in evidenza sulla home e modulo per richiedere l’accesso.
+- Elenco delle richieste riservato agli amministratori.
+
+## 0.9.3
+
+- Cestino per ogni spazio con recupero dei rami e delle sottonote entro 30 giorni. Le voci scadute vengono eliminate al salvataggio successivo.
+
+## 0.9.2
+
+- Home pubblica con accesso e istruzioni di installazione per iPhone, iPad, Android e computer.
+
+## 0.9.1
+
+- Riflesso sulla scritta APPO e aggiornamento delle icone installabili.
+
+## 0.9.0
+
+- Nuova grafica blu e oro con i due cigni e il marchio APPO.
+
+## 0.8.2
+
+- Installazione come webapp su smartphone e desktop. Guida all’installazione e consultazione offline della guida pubblica.
+
+## 0.8.1
+
+- Guida illustrata per cellulare e computer e collegamento all’assistenza WhatsApp.
+
+## 0.8.0
+
+- Avviso da accettare, suggerimenti, schema APPO iniziale e backup dello spazio con un pulsante.
+- Script per copie giornaliere con verifica SHA-256 e conservazione di sette giorni. Richiede la configurazione di cron.
+
+## 0.7.0
+
+- Sincronizzazione delle modifiche compatibili e copie da confrontare in caso di conflitto.
+
+## 0.6.0
+
+- Spazi personali e condivisi, registro degli accessi e limite di 100.000 caratteri per nota.
+
+## 0.5.0
+
+- Prima versione web multiutente con accesso, inviti e salvataggio online degli spazi.
