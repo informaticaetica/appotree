@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="application-version" content="0.3.0">
+<meta name="application-version" content="1.1.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>appotree · Appunti · v0.3.0</title>
+<title>appotree · Appunti · v1.1.0</title>
 <style>
 :root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
 *{box-sizing:border-box}
@@ -94,12 +94,12 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>Appotree · Desktop <small>v0.3.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><span aria-hidden="true">a</span>Appotree · Desktop <small>v1.1.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
     <button id="protect">Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="shortcuts">Scorciatoie</button>
-    <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
+    <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><button id="opml">Esporta OPML</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -116,7 +116,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
       <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
         <button id="child">+ Sottocartella</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
       </div></div>
-      <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="160">
+      <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="65535">
       <div class="toolbar" role="group" aria-label="Formattazione">
         <button data-command="bold" aria-label="Grassetto"><b>G</b></button>
         <button data-command="italic" aria-label="Corsivo"><i>C</i></button>
@@ -251,7 +251,7 @@ function decode(data) {
     }
     for (const item of path) verified.add(item);
   }
-  return data.notes.map(({id,parent,title,html}) => ({id,parent,title:title.slice(0,160),html:clean(html)}));
+  return data.notes.map(({id,parent,title,html}) => ({id,parent,title,html:clean(html)}));
 }
 let notes = seed;
 let current = 'welcome';
@@ -727,8 +727,11 @@ function handleTreeKey(event, note) {
   return true;
 }
 title.onkeydown = event => { handleTreeKey(event, active()); };
+function newNoteId() {
+  return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
 function create(parent, afterId = null) {
-  const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const id = newNoteId();
   const position = afterId === null ? notes.length : notes.findIndex(note => note.id === afterId) + 1;
   notes.splice(position, 0, {id,parent,title:'',html:''});
   search.value = '';
@@ -929,6 +932,67 @@ async function exportOpml() {
   lines.push('</body></opml>');
   downloadFile(lines.join('\n')+'\n','application/xml;charset=utf-8','.opml');
 }
+function parseOpml(xml) {
+  if (/<!DOCTYPE/i.test(xml)) throw new Error('Dichiarazione DTD non supportata.');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const root = doc.documentElement;
+  const body = Array.from(root.children).find(child => child.localName === 'body');
+  if (root.localName !== 'opml' || !body || doc.querySelector('parsererror')) {
+    throw new Error('Il file non contiene un documento OPML valido.');
+  }
+  const imported = [];
+  const stack = [];
+  function enqueue(element, parent) {
+    for (let i = element.children.length - 1; i >= 0; i--) {
+      const child = element.children[i];
+      if (child.localName === 'outline') stack.push({child,parent});
+    }
+  }
+  enqueue(body, null);
+  const buffer = document.createElement('div');
+  while (stack.length) {
+    const {child,parent} = stack.pop();
+    const id = newNoteId();
+    const heading = child.getAttribute('text') || child.getAttribute('title') || '';
+    const description = child.getAttribute('_note') || child.getAttribute('note') || child.getAttribute('description') || '';
+    const link = child.getAttribute('xmlUrl') || child.getAttribute('url') || child.getAttribute('htmlUrl') || '';
+    buffer.textContent = [description,link].filter(Boolean).join('\n');
+    const html = buffer.innerHTML.replace(/\r\n?|\n/g, '<br>');
+    imported.push({id,parent,title:heading,html});
+    enqueue(child,id);
+  }
+  if (!imported.length) throw new Error('Nessun nodo trovato nel file OPML.');
+  return imported;
+}
+byId('import-opml').onclick = async () => {
+  if (working || (vault && !vaultKey) || document.querySelector('dialog[open]')) return;
+  working = true;
+  document.body.inert = true;
+  try {
+    const xml = await desktopRequest('importOpml');
+    if (xml === false) return;
+    const imported = parseOpml(xml);
+    if (!await confirm('Aggiungere al quaderno i nodi del file OPML (' + imported.length + ')? Le note esistenti saranno conservate.')) return;
+    await pendingSave;
+    const next = {...snapshot(), notes:notes.concat(imported), current:imported[0].id};
+    const data = JSON.stringify(next);
+    const encrypted = vaultKey ? await seal(data,vaultKey,vault.salt) : null;
+    await desktopRequest('save', encrypted ? JSON.stringify(encrypted) : data);
+    if (encrypted) vault = encrypted;
+    notes = next.notes;
+    current = next.current;
+    search.value = '';
+    render();
+    showStorage('Salvato in locale');
+    confirmSaved(!!encrypted);
+    tree.querySelector('[aria-current="page"]')?.scrollIntoView({block:'nearest'});
+  } catch (error) {
+    await alert('Errore durante l’importazione OPML. ' + error.message);
+  } finally {
+    document.body.inert = false;
+    working = false;
+  }
+};
 byId('opml').onclick = exportOpml;
 byId('markdown').onclick = exportMarkdown;
 byId('backup').onclick = async () => {

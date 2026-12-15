@@ -122,6 +122,9 @@ sealed class NotebookWindow : Form
             case "online":Browse("https://lucilio.it/marco/");return true;
             case "alert":MessageBox.Show(this,text,"Appotree");return true;
             case "confirm":return MessageBox.Show(this,text,"Appotree",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+            case "importOpml":
+                using(var outline=new OpenFileDialog{Filter="Outline OPML|*.opml;*.xml",CheckFileExists=true})
+                    return outline.ShowDialog(this)==DialogResult.OK?File.ReadAllText(outline.FileName,new System.Text.UTF8Encoding(false,true)):false;
             case "import":
                 using(var open=new OpenFileDialog{Filter="Backup JSON|*.json",CheckFileExists=true})
                     return open.ShowDialog(this)==DialogResult.OK?Validate(File.ReadAllText(open.FileName)):false;

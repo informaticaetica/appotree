@@ -1,13 +1,13 @@
 [Setup]
 AppId=it.lucilio.appotree
 AppName=Appotree
-AppVersion=0.3.0
+AppVersion=1.1.0
 DefaultDirName={localappdata}\Programs\Appotree
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=dist
-OutputBaseFilename=Appotree-Setup-0.3.0
+OutputBaseFilename=Appotree-Setup-1.1.0
 SetupIconFile=Appotree.ico
 UninstallDisplayIcon={app}\Appotree.exe
 Compression=lzma2/fast

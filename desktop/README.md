@@ -1,6 +1,10 @@
-# Appotree Desktop 0.3.0
+# Appotree Desktop 1.1.0
 
 Windows 11 x64 e macOS 14+. Il quaderno personale funziona offline. Condiviso apre la pagina protetta nel browser. Per trasferire note fra dispositivi usa Esporta backup e Importa backup. Importare un backup sostituisce il quaderno attuale dopo la conferma.
+
+## Importazione OPML
+
+Scegli **Importa OPML**, apri un file .opml o .xml in UTF-8 e conferma il numero di nodi. I rami vengono aggiunti alla radice del quaderno personale senza sovrascrivere le note. Una seconda importazione crea nuove copie. Il testo proviene da _note, note o description. Gli indirizzi web vengono aggiunti come testo. Il salvataggio mantiene la cifratura del quaderno. Per conservare la formattazione usa il backup JSON.
 
 ## Windows
 
@@ -12,7 +16,7 @@ Per compilare da una copia pulita usa PowerShell 7, .NET SDK 10 e Inno Setup 6 c
 
 ## Mac
 
-Apri Package.swift con Xcode oppure esegui ./build.sh. Il quaderno personale rimane in ~/Library/Application Support/Appotree/quaderno.json. La firma è locale.
+Apri Package.swift con Xcode oppure esegui zsh ./build.sh. Il quaderno personale rimane in ~/Library/Application Support/Appotree/quaderno.json. La firma è locale.
 
 ## Licenza
 

@@ -89,9 +89,13 @@ struct Notebook {
             case "save" where ready:
                 try book.save(text)
                 replyHandler(true,nil)
-            case "import":
+            case "import", "importOpml":
                 let panel=NSOpenPanel()
-                panel.allowedContentTypes=[.json]
+                if action == "importOpml" {
+                    panel.allowedContentTypes = [UTType(filenameExtension: "opml"), .xml].compactMap { $0 }
+                } else {
+                    panel.allowedContentTypes = [.json]
+                }
                 guard panel.runModal() == .OK, let url=panel.url else {replyHandler(false,nil);return}
                 let content=try String(contentsOf:url,encoding:.utf8)
                 replyHandler(content,nil)
