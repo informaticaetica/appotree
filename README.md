@@ -1,6 +1,6 @@
-# Appotree
+# Appotree — Portable edition 1.1.0
 
-An offline tree-based notebook that runs in your browser. Open [the public demo](https://lucilio.it/appotree/) or [download the portable edition](https://marcocostanzo.com/appotree-download/).
+An offline tree-based notebook that runs in your browser. Open [the public demo](https://lucilio.it/appotree/) or [download the portable edition](https://github.com/informaticaetica/appotree/archive/refs/heads/main.zip).
 
 ## Run locally
 
@@ -11,6 +11,7 @@ Download and extract the source archive or clone this repository. Open `appotree
 - Create, nest, move and rename notes using the mouse or keyboard.
 - Edit rich text and search titles and note bodies, including collapsed branches.
 - Store the notebook locally with optional password-based encryption.
+- Import OPML trees alongside existing notes in your personal notebook.
 - Back up and restore JSON, or export the whole outline to Markdown or OPML 2.0.
 
 Notes are saved in the current browser profile. Use JSON backups to transfer them between devices.
