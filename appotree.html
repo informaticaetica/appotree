@@ -7,29 +7,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>appotree · Appunti · v1.2.0</title>
 <style>
-:root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
+:root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:var(--chrome);min-height:100dvh;height:100dvh;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:3px;background:linear-gradient(#fff,#e7eef5);padding:.25rem .55rem;box-shadow:inset 0 1px #fff;font-size:.875rem}
-button:hover{background:#dcebf6;border-color:#789bb6}
-button:active{background:#c9e0f0}
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;background:#fff;padding:.25rem .6rem;font-size:.875rem}
+button:hover{background:var(--active);border-color:#8fa1c6}
+button:active{background:#d3dcf1}
 :focus-visible{outline:2px solid #337db4;outline-offset:2px}
-.top{background:linear-gradient(100deg,#173b56,#245773);color:#fff;border-bottom:1px solid #143349}
-.brand{font-size:.875rem;font-weight:650;letter-spacing:.025em;display:flex;align-items:center;gap:8px;padding:8px 13px}
-.brand span{display:grid;place-items:center;width:22px;height:22px;background:#d7eaf3;border:1px solid #9ec7dc;border-radius:4px;color:#245773;font-weight:850}
-.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 11px;background:var(--chrome);color:var(--ink);border-top:1px solid #7794aa}
-.menu-label{font-size:.875rem;font-weight:650;color:var(--dim);margin-right:3px}
+.top{background:linear-gradient(116deg,#040f29,#0a285d 65%,#051535);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:6px 12px}
+.brand{font-size:1.05rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:10px;padding:2px 0}
+.brand img{width:34px;height:34px;border-radius:8px;border:1px solid #c9a35a;background:var(--night);object-fit:cover}
+.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.menubar>button,.more>summary{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;box-shadow:none;padding:.3rem .7rem;font-size:.875rem}
+.menubar>button:hover,.more>summary:hover{background:#ffffff26}
+#share-backup{background:linear-gradient(112deg,#deb272,#ffe2a4 48%,#edbe7c);color:var(--night);border-color:#e8c27c;font-weight:700}
+.more{position:relative}
+.more>summary{list-style:none;cursor:pointer}
+.more>summary::-webkit-details-marker{display:none}
+.more>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:2px;min-width:220px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #07194033}
+.more>div button{border:0;background:none;box-shadow:none;text-align:left;padding:.45rem .6rem;border-radius:6px;color:var(--ink)}
+.more>div button:hover{background:var(--active)}
+.menu-label{display:none}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .layout{display:grid;grid-template-columns:clamp(110px,var(--sidebar,24%),58%) 8px minmax(0,1fr);gap:0;padding:5px;flex:1 1 0;min-height:0}
-aside,main{min-width:0;min-height:0;border:1px solid var(--line);background:var(--paper)}
+aside,main{min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
 aside{display:flex;flex-direction:column}
-.navhead,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:linear-gradient(#f4f7fa,#e1eaf2);border-bottom:1px solid var(--line)}
+.navhead,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:#f6f8fc;border-bottom:1px solid var(--line)}
 .navhead strong{font-size:.875rem}
 .search{width:calc(100% - 18px);margin:9px;padding:.32rem .5rem;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:.875rem}
 .excerpt{display:block;color:var(--dim);font-size:.82rem;white-space:normal;overflow-wrap:anywhere}.excerpt mark{background:#ffdf87;color:#202832}
 .rename-node{flex:1;min-width:0;width:100%;font-size:1rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
-.tree-help{padding:8px;color:var(--dim);background:var(--chrome);font-size:.8125rem;line-height:1.75}
+.tree-help{display:none}
 #tree{overflow:auto;padding:2px 6px 8px;flex:1}
 .row{display:flex;align-items:center;margin-left:var(--indent);border:1px solid transparent;min-width:0;margin-bottom:1px}
 .row:hover{background:#f0f7fc}
@@ -46,7 +55,7 @@ main{overflow:hidden}
 .meta{color:var(--dim);font-size:.875rem}
 .crumb{overflow-wrap:anywhere;flex:1}
 .title{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:.5rem .85rem;font-weight:650;font-size:1.2rem;background:#fff}
-.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f1f5f8;padding:.35rem .55rem}
+.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f6f8fc;padding:.35rem .55rem}
 .toolbar button{padding:.18rem .45rem}
 .toolbar button:nth-child(4),.toolbar button:nth-child(6){margin-left:5px}
 .editor{flex:1;min-height:120px;overflow:auto;padding:13px clamp(14px,2.4vw,36px);overflow-wrap:anywhere;line-height:1.65}
@@ -56,14 +65,14 @@ pre{background:#f1f5f8;border:1px solid var(--line);padding:10px;overflow:auto;w
 .footer{border-top:1px solid var(--line);padding:4px 9px;background:var(--chrome);color:var(--dim);font-size:.8125rem;display:flex;justify-content:space-between;gap:12px}
 #empty{padding:18px;align-items:flex-start}
 .muted{color:var(--dim);margin:6px}
-dialog{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
+dialog{border:1px solid var(--line);border-top:5px solid var(--night);border-radius:12px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
 #archives{width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto}
 #archives p{font-size:.875rem;line-height:1.45}
 #archive-preview{max-height:21dvh;overflow-wrap:anywhere}
 #archive-status{color:#864000;font-weight:600}
 #archive-now{background:#20547b;color:white}
 #archives button{min-height:40px}
-dialog::backdrop{background:#173b5666}
+dialog::backdrop{background:#07194080}
 dialog h2{margin-top:0;font-size:1.25rem}
 select{max-width:100%;width:100%;padding:6px;margin:6px 0 16px;border:1px solid var(--line);background:white}
 #password-form input{display:block;width:100%;margin:4px 0 12px;padding:6px;border:1px solid var(--line);border-radius:2px}
@@ -77,12 +86,13 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 .row{min-width:100px}
 .row .toggle{border:1px solid #8da1af;flex:0 0 17px;padding:0;margin-inline:3.5px;background:#f6fafc}
 .brand{flex-wrap:wrap;row-gap:4px}
-.brand small{display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:500;color:#d7eaf3}
+.brand small{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.75rem;color:var(--night)}
+.brand small>span{background:var(--gold);border-radius:10px;padding:1px 8px}
 .layout{grid-template-rows:minmax(0,1fr) auto}
 .layout>aside,.layout>#divider{grid-row:1/3}
 .note-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 max(6px,env(safe-area-inset-bottom));min-width:0}
 .note-actions button{min-height:36px}
-#save-now{background:#20547b;color:white;border-color:#173b56;padding-inline:16px}
+#save-now{background:var(--accent);color:white;border-color:var(--night);padding-inline:16px}
 #action-result{color:#173b56;font-size:.85rem}
 #action-result:empty{display:none}
 #storage-state{font-size:.77rem;letter-spacing:0;border-radius:12px;padding:2px 9px;background:#d7eaf3;color:#173b56}
@@ -91,7 +101,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
 @media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){body{height:auto}.layout{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
 .navhead{flex-wrap:wrap;gap:4px}
-#add-appo,#add-link{font-weight:600;white-space:nowrap;color:#075b50;background:#e2f6ef;border:1px solid #89cdb9;border-radius:5px;padding:4px 7px}
+#add-appo,#add-link{font-weight:600;white-space:nowrap;color:var(--night);background:#fff3d6;border:1px solid #e3c177;border-radius:6px;padding:4px 7px}
 .note-links:empty{display:none}
 .note-links{flex:none;display:flex;gap:6px;overflow:auto;background:#edf6fb;padding:5px 10px}
 .note-links button,.note-picker .picker-list button{color:#145276;background:white;text-align:left;border:1px solid #b2cfe0;border-radius:5px;padding:5px 9px}
@@ -117,7 +127,7 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
 .editor pre code{background:none;padding:0}
 .md-source{display:block;width:100%;border:0;resize:none;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fbfcfd;tab-size:4}
 .md-source:focus{outline:none}
-#md-toggle[aria-pressed="true"],#focus-toggle[aria-pressed="true"]{background:#20547b;color:#fff;border-color:#173b56}
+#md-toggle[aria-pressed="true"],#focus-toggle[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--night)}
 .toolbar.markdown-mode [data-command]{display:none}
 .editor.drop-target,.md-source.drop-target{outline:2px dashed var(--accent);outline-offset:-6px}
 /* Focus mode: only the open note stays on screen. */
@@ -152,14 +162,19 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno <small>v1.2.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.2.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button><button id="drive-open">Backup Drive</button><button id="shortcuts">Scorciatoie</button>
-    <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><input id="opml-file" type="file" accept=".opml,.xml" hidden>
-    <button id="opml">Esporta OPML</button><button id="archive-open" hidden>Backup e cestino</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="share-backup" title="Backup cifrato da inviare a Drive, mail, AirDrop…">Condividi backup</button><button id="restore">Importa backup</button><button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button>
+    <details class="more"><summary>Altro</summary><div>
+      <button id="backup">Scarica backup cifrato</button><button id="archive-open" hidden>Backup e cestino</button>
+      <button id="drive-open">Backup Google Drive</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
+      <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="import-opml">Importa OPML</button>
+      <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
+    </div></details>
+    <input id="opml-file" type="file" accept=".opml,.xml" hidden>
+    <input id="file" type="file" accept=".json,.txt,.appo,application/json,text/plain" hidden>
   </div>
 </header>
 <div class="layout">
@@ -2109,6 +2124,7 @@ function openSiteBackup() {
 }
 // Google Drive is the main online backup. GitHub and the website stay available where already in use.
 byId('github-open').hidden = byId('start-github').hidden = !githubConfig().repo;
+byId('start-drive').hidden = !driveConfig().last;
 byId('site-open').hidden = byId('start-site').hidden = !siteBackup || !siteConfig().last;
 byId('site-open').onclick = openSiteBackup;
 byId('site-close').onclick = () => siteDialog.close();
@@ -2349,6 +2365,30 @@ byId('backup').onclick = async () => {
     alert('Impossibile esportare il backup.');
   }
 };
+// Share the encrypted notebook through the system share sheet (Drive, mail, AirDrop, messages…).
+// Some browsers share only a few file types: try JSON, then plain text, then download the file.
+byId('share-backup').onclick = async () => {
+  if (!vaultKey || !vault) { alert('Sblocca il quaderno prima di condividere il backup.'); return; }
+  let backup;
+  try { backup = JSON.stringify(await seal(JSON.stringify(snapshot()), vaultKey, vault.salt)); }
+  catch { alert('Impossibile preparare il backup.'); return; }
+  const name = 'appotree-backup-' + new Date().toISOString().slice(0,10);
+  const files = [new File([backup], name + '.json', {type:'application/json'}), new File([backup], name + '.txt', {type:'text/plain'})];
+  const file = navigator.canShare && files.find(candidate => navigator.canShare({files:[candidate]}));
+  if (file) {
+    try {
+      await navigator.share({files:[file], title:'Backup Appotree (cifrato)', text:'Backup cifrato di Appotree: si apre solo con la password del quaderno.'});
+      status.textContent = 'Backup cifrato condiviso.';
+      return;
+    } catch (error) { if (error.name === 'AbortError') return; }
+  }
+  downloadFile(backup, 'application/json', '-backup.json');
+  status.textContent = 'Condivisione non disponibile qui: backup cifrato scaricato.';
+};
+document.addEventListener('click', event => {
+  // Close the «Altro» menu after a choice or a click elsewhere.
+  for (const menu of document.querySelectorAll('details.more[open]')) if (!menu.contains(event.target) || event.target.closest('.more>div button')) menu.open = false;
+});
 byId('restore').onclick = () => byId('file').click();
 async function replaceWorkspace(data, secret, salt) {
   if (shared) return false;
