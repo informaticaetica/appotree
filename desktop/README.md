@@ -1,4 +1,4 @@
-# Appotree Desktop 1.3.0
+# Appotree Desktop 1.3.1
 
 Crea un progetto con + APPO. Inserisci il nome per ottenere Aspirazione, Problema, Progetto con Azioni e Scadenze, Opportunità e Diario dei progressi. Scrivi [[Titolo]] o scegli [[ Link ]]. Apri la destinazione dalla barra sopra il testo. Con più titoli uguali scegli il percorso. Dopo una rinomina aggiorna i riferimenti testuali. Trascina la maniglia ⠿ sul centro di una riga per annidare o sui bordi per riordinare. Azzera la ricerca prima di spostare un ramo.
 

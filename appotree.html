@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.3.0">
+<meta name="application-version" content="1.3.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appotree · v1.3.0</title>
+<title>Appotree · v1.3.1</title>
 <style>
 :root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
@@ -25,6 +25,7 @@ button:active{background:#d3dcf1}
 #focus-toggle{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:.3rem .8rem;font-weight:700}
 #focus-toggle:hover{background:#ffffff26}
 #focus-toggle:disabled{opacity:.45;cursor:default}
+#fullscreen[aria-pressed="true"]{background:#ffe2a426;border-color:#e8c27c}
 .menubar>button,.more>summary{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;box-shadow:none;padding:.3rem .7rem;font-size:.875rem}
 .menubar>button:hover,.more>summary:hover{background:#ffffff26}
 #share-backup{background:linear-gradient(112deg,#deb272,#ffe2a4 48%,#edbe7c);color:var(--night);border-color:#e8c27c;font-weight:700}
@@ -177,7 +178,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   .menubar>#share-backup{flex:1}
   .more{flex:none}
   .more>summary{padding-inline:1.1rem}
-  .menubar>#restore,.menubar>#lock,.menubar>#protect,.menubar>#share-book{display:none}
+  .menubar>#fullscreen,.menubar>#drive-open,.menubar>#import-opml,.menubar>#opml,.menubar>#protect,.menubar>#share-book{display:none}
   .menubar>button,.more>summary{min-height:42px;font-size:.95rem}
   .more>summary{display:grid;place-items:center;height:100%}
   .more>div{position:fixed;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));min-width:0;max-height:70dvh;overflow:auto}
@@ -212,18 +213,18 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.1</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
   <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="share-backup" title="Backup compresso e cifrato, con nome del primo ramo e data e ora">Invia backup per email</button><button id="restore">Importa backup</button><button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button>
+    <button id="share-backup" title="Backup compresso e cifrato, con nome del primo ramo e data e ora">Invia backup per email</button><button id="fullscreen" aria-pressed="false" title="Schermo intero (Esc per uscire)">⛶ Schermo intero</button><button id="drive-open" title="Salva o ripristina il backup su Google Drive">Google Drive</button><button id="import-opml" title="Importa un file OPML">OPML in</button><button id="opml" title="Esporta il quaderno in OPML">OPML out</button><button id="protect" hidden>Proteggi con password</button>
     <details class="more"><summary>Altro</summary><div>
       <button id="backup">Scarica backup (compresso e cifrato)</button><button id="archive-open" hidden>Backup e cestino</button>
-      <button id="drive-open">Backup Google Drive</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
-      <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="import-opml">Importa OPML</button>
-      <button class="phone-only" data-forward="restore">Importa backup</button><button class="phone-only" data-forward="lock">Blocca</button>
+      <button id="restore">Importa backup</button><button id="lock" hidden>Blocca</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
+      <button id="markdown">Esporta Markdown</button>
+      <button class="phone-only" data-forward="drive-open">Google Drive</button><button class="phone-only" data-forward="import-opml">OPML in</button><button class="phone-only" data-forward="opml">OPML out</button>
       <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
     </div></details>
     <input id="opml-file" type="file" accept=".opml,.xml" hidden>
@@ -648,6 +649,21 @@ async function lockWorkspace() {
 byId('protect').onclick = () => passwordPrompt('enable');
 byId('lock').onclick = lockWorkspace;
 byId('back-tree').onclick = () => showPhoneNote(false);
+// Full screen: the whole app fills the screen; Esc or the same button leaves it.
+const fullscreenButton = byId('fullscreen');
+const fullscreenOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+fullscreenButton.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+fullscreenButton.onclick = () => {
+  const root = document.documentElement;
+  const request = fullscreenOn() ? document.exitFullscreen || document.webkitExitFullscreen : root.requestFullscreen || root.webkitRequestFullscreen;
+  Promise.resolve(request.call(fullscreenOn() ? document : root)).catch(() => alert('Lo schermo intero non è disponibile in questo browser.'));
+};
+function updateFullscreen() {
+  fullscreenButton.setAttribute('aria-pressed', String(!!fullscreenOn()));
+  fullscreenButton.textContent = fullscreenOn() ? '⛶ Esci da schermo intero' : '⛶ Schermo intero';
+}
+document.addEventListener('fullscreenchange', updateFullscreen);
+document.addEventListener('webkitfullscreenchange', updateFullscreen);
 for (const button of document.querySelectorAll('[data-forward]')) button.onclick = () => byId(button.dataset.forward).click();
 byId('password-cancel').onclick = () => passwordDialog.close();
 passwordDialog.oncancel = event => {
@@ -1833,12 +1849,16 @@ function updateCurrentName() {
   const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
   byId('current-name').textContent = name;
   byId('focus-toggle').disabled = !note;
-  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.0';
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.1';
 }
-// Web addresses written in a note become links: http(s)://… and www.…
-const urlPattern = /(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/gi;
-const urlTest = new RegExp(urlPattern.source, 'i');
-const urlHref = text => /^www\./i.test(text) ? 'https://' + text : text;
+// Web addresses written in a note become links: http(s)://…, www.… and bare domains such as esempio.com/pagina.
+const urlTlds = 'com|it|org|net|eu|info|biz|io|dev|app|me|co|uk|de|fr|es|ch|at|be|nl|pt|pl|se|no|dk|fi|ie|gr|ro|us|ca|au|br|jp|cn|in|ru|sm|va|edu|gov|ai|tv|online|site|shop|store|blog|tech|news|cloud|page|xyz|club|live|link|email|studio|agency|digital|media|web|website';
+const urlSource = '(?:https?:\\/\\/|www\\.)[^\\s<>"]*[^\\s<>".,;:!?)\'\\]]' +
+  '|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:' + urlTlds + ')(?![a-z0-9-])(?:[/?#][^\\s<>"]*[^\\s<>".,;:!?)\'\\]])?';
+const urlPattern = new RegExp(urlSource, 'gi');
+const urlTest = new RegExp(urlSource, 'i');
+const urlStart = new RegExp('^(?:' + urlSource + ')', 'i');
+const urlHref = text => /^https?:\/\//i.test(text) ? text : 'https://' + text;
 function linkTextNode(node, until = node.data.length) {
   // Wraps every address in node.data[0, until) in a link. Returns the last text node created.
   if (node.parentElement?.closest('a,code,pre')) return node;
@@ -1874,9 +1894,10 @@ editor.addEventListener('input', event => {
   if (!selection.isCollapsed || node?.nodeType !== 3 || node.parentElement?.closest('a,code,pre')) return;
   const offset = selection.anchorOffset;
   const before = node.data.slice(0, offset - 1);
-  const word = before.match(/(?:https?:\/\/|www\.)[^\s<>"]*$/i);
-  if (!word || !urlTest.test(word[0])) return;
-  const match = word[0].match(/^(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/i)[0];
+  const word = before.match(/[^\s<>"(\[]+$/);
+  const found = word && word[0].match(urlStart);
+  if (!found) return;
+  const match = found[0];
   if (/[A-Za-z0-9@]/.test(before[word.index - 1] || '')) return;
   const range = document.createRange();
   range.setStart(node, word.index);

@@ -2,6 +2,11 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.3.1 · Appotree web e desktop · 16 dicembre 2026
+
+- Diventano link anche gli indirizzi scritti senza www, come miglioramento.com o lucilio.it/marco (non gli indirizzi email).
+- Barra in alto: Invia backup per email, Schermo intero, Google Drive (solo web), OPML in, OPML out e Altro. Importa backup e Blocca sono ora in Altro.
+
 ## 1.3.0 · Appotree Desktop (Mac e Windows) · 16 dicembre 2026
 
 - Stessa grafica blu notte e oro della versione web, con logo APPO incluso nell'app (funziona anche offline).

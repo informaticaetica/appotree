@@ -140,6 +140,11 @@ struct Notebook {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                     replyHandler("saved",nil)
                 }
+            case "fullscreen":
+                let entering = !window.styleMask.contains(.fullScreen)
+                window.collectionBehavior.insert(.fullScreenPrimary)
+                window.toggleFullScreen(nil)
+                replyHandler(entering,nil)
             case "openLink":
                 guard let url=URL(string:text), ["http","https"].contains(url.scheme?.lowercased() ?? "") else {replyHandler(nil,"Link non valido");return}
                 replyHandler(NSWorkspace.shared.open(url),nil)

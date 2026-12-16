@@ -113,6 +113,7 @@ sealed class NotebookWindow : Form
         }
         File.Move(tmp,file,true);
     }
+    FormWindowState previousState=FormWindowState.Normal;
     object Dispatch(string action,string text,string filename,string subject="",string body="")
     {
         switch(action){
@@ -146,6 +147,17 @@ sealed class NotebookWindow : Form
                     Browse("mailto:?subject="+Uri.EscapeDataString(subject)+"&body="+Uri.EscapeDataString(body+"\n\nAllega il file "+Path.GetFileName(save.FileName)+"."));
                     return "saved";
                 }
+            case "fullscreen":
+                if(FormBorderStyle==FormBorderStyle.None){
+                    FormBorderStyle=FormBorderStyle.Sizable;
+                    WindowState=previousState;
+                    return false;
+                }
+                previousState=WindowState;
+                WindowState=FormWindowState.Normal;
+                FormBorderStyle=FormBorderStyle.None;
+                WindowState=FormWindowState.Maximized;
+                return true;
             case "openLink":
                 if(!Uri.TryCreate(text,UriKind.Absolute,out var link) || (link.Scheme!="http" && link.Scheme!="https"))throw new InvalidDataException("Link non valido");
                 Browse(link.AbsoluteUri);return true;
