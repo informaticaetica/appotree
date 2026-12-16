@@ -164,6 +164,50 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 #drive input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px;font-family:monospace;font-size:.85rem}
 #github-status,#site-status,#drive-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.phone-only{display:none}
+/* Phone: compact header, one screen at a time (tree or note), larger touch targets. */
+@media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){
+  .phone-only{display:revert}
+  .top{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;padding:8px 10px calc(8px) ;padding-top:max(8px,env(safe-area-inset-top))}
+  .brand{font-size:0;gap:0}.brand small{display:none}.brand img{width:36px;height:36px}
+  .current-name{grid-column:2;align-items:flex-start;text-align:left}
+  .current-name span{font-size:.62rem}.current-name strong{font-size:1.05rem}
+  #focus-toggle{grid-column:3;min-height:40px}
+  .menubar{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px}
+  .menubar>#share-backup{flex:1}
+  .more{flex:none}
+  .more>summary{padding-inline:1.1rem}
+  .menubar>#restore,.menubar>#lock,.menubar>#protect,.menubar>#share-book{display:none}
+  .menubar>button,.more>summary{min-height:42px;font-size:.95rem}
+  .more>summary{display:grid;place-items:center;height:100%}
+  .more>div{position:fixed;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));min-width:0;max-height:70dvh;overflow:auto}
+  .more>div button{min-height:46px;font-size:1rem}
+  .layout{display:block;padding:8px;min-height:0}
+  .layout>#divider{display:none}
+  aside{min-height:calc(100dvh - 140px)}
+  #tree .row{min-height:44px}
+  #tree .row .label{font-size:1rem}
+  .navhead button,#add-appo{min-height:40px}
+  .search{font-size:16px;padding:.55rem .6rem}
+  main,.layout>.note-actions{display:none}
+  body.phone-note aside{display:none}
+  body.phone-note main{display:block}
+  body.phone-note .layout>.note-actions{display:flex;position:sticky;bottom:0;z-index:10;background:var(--chrome);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+  #back-tree{min-height:40px;font-weight:700;color:var(--accent);border-color:#8fa1c6}
+  .meta{display:flex!important;flex-wrap:wrap;gap:6px}
+  .meta .crumb{flex:1 1 100%;order:3;font-size:.8rem}
+  .meta .actions button{min-height:40px}
+  .title{font-size:1.2rem!important;padding:.6rem .8rem}
+  .toolbar{flex-wrap:nowrap;overflow-x:auto;gap:6px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar button{flex:none;min-height:40px;min-width:40px}
+  .editor{max-height:none!important;min-height:55dvh!important;padding:14px!important;font-size:17px}
+  .doc{height:auto}
+  .footer{position:static!important}
+  .note-actions button{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  dialog{width:calc(100% - 20px)!important;max-height:92dvh;overflow:auto}
+  dialog button{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -179,6 +223,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
       <button id="backup">Scarica backup (compresso e cifrato)</button><button id="archive-open" hidden>Backup e cestino</button>
       <button id="drive-open">Backup Google Drive</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
       <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="import-opml">Importa OPML</button>
+      <button class="phone-only" data-forward="restore">Importa backup</button><button class="phone-only" data-forward="lock">Blocca</button>
       <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
     </div></details>
     <input id="opml-file" type="file" accept=".opml,.xml" hidden>
@@ -195,7 +240,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div id="divider" role="separator" aria-label="Larghezza albero" aria-orientation="vertical" aria-valuemin="15" aria-valuemax="58" aria-valuenow="24" tabindex="0"></div>
   <main>
     <div class="doc" id="doc">
-      <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
+      <div class="meta"><button id="back-tree" class="phone-only" type="button" aria-label="Torna all’albero delle note">‹ Note</button><div id="crumb" class="crumb"></div><div class="actions">
         <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
         <input id="md-file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden>
       </div></div>
@@ -602,6 +647,8 @@ async function lockWorkspace() {
 }
 byId('protect').onclick = () => passwordPrompt('enable');
 byId('lock').onclick = lockWorkspace;
+byId('back-tree').onclick = () => showPhoneNote(false);
+for (const button of document.querySelectorAll('[data-forward]')) button.onclick = () => byId(button.dataset.forward).click();
 byId('password-cancel').onclick = () => passwordDialog.close();
 passwordDialog.oncancel = event => {
   if (passwordMode === 'unlock' || working || (passwordMode === 'enable' && mustProtect())) event.preventDefault();
@@ -1015,6 +1062,8 @@ function renderTree() {
     const label = rowButton(isSearch ? pathTo(note,index) : name(note), () => {
       const wasOpen = note.id === current;
       openNote(note.id);
+      // On a phone a tap shows the note; the title field renames it.
+      if (stacked.matches) { showPhoneNote(true); return; }
       // Opening the note rebuilds the tree, so use the new label.
       if (wasOpen) beginRename(byId(label.id), note);
     }, 'label');
@@ -1088,7 +1137,7 @@ function updateMetadata() {
 function render() {
   const note = active();
   byId('doc').hidden = !note;
-  if (!note) { notebookTools.refresh(); mdSource.value = ''; }
+  if (!note) { notebookTools.refresh(); mdSource.value = ''; document.body.classList.remove('phone-note'); }
   byId('empty').hidden = !!note;
   if (!note && typeof setFocusMode === 'function' && inFocus()) setFocusMode(false);
   updateCurrentName();
@@ -1150,7 +1199,13 @@ function create(parent, afterId = null) {
   notes.splice(position, 0, {id,parent,title:'',html:''});
   search.value = '';
   openNote(id);
+  if (stacked.matches) showPhoneNote(true);
   title.focus();
+}
+// Phone: one screen at a time, the tree or the open note.
+function showPhoneNote(on) {
+  document.body.classList.toggle('phone-note', on && !!active());
+  if (on) scrollTo(0, 0);
 }
 function capture() {
   const note = active();
@@ -1775,7 +1830,7 @@ function dropShortcutMarker() {
 // The open note's name stays visible at the top (and in the browser tab).
 function updateCurrentName() {
   const note = active();
-  const name = note ? (title.value || note.title || 'Senza titolo') : 'Nessuna nota aperta';
+  const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
   byId('current-name').textContent = name;
   byId('focus-toggle').disabled = !note;
   document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.0';
