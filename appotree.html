@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.3.1">
+<meta name="application-version" content="1.3.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appotree · v1.3.1</title>
+<title>Appotree · v1.3.2</title>
 <style>
 :root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
@@ -165,6 +165,34 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 #drive input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px;font-family:monospace;font-size:.85rem}
 #github-status,#site-status,#drive-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+/* Dark theme for writing (☾ Scuro): night blue surfaces, light text, gold accents. */
+body.dark{color-scheme:dark;--ink:#e3e9f6;--dim:#9eb0cf;--line:#2b3c61;--chrome:#0a1430;--paper:#101b38;--accent:#9dbcff;--active:#1d2d55}
+:where(body.dark) button{background:#16244a;color:var(--ink)}
+:where(body.dark) button:hover{background:#1f3160;border-color:#3e5588}
+:where(body.dark) button:active{background:#273c72}
+body.dark .navhead,body.dark .meta,body.dark .toolbar,body.dark .note-links{background:#0e1934}
+body.dark .search,body.dark .title,body.dark select,body.dark input,body.dark textarea{background:#0b1530;color:var(--ink)}
+body.dark .more>div{background:#111c3a;border-color:var(--line);box-shadow:0 10px 30px #00000080}
+body.dark .more>div button{color:var(--ink)}
+body.dark .row:hover{background:#18264a}
+body.dark .row button:hover{background:#22365f}
+body.dark .row .label::before{border-color:#6f8bb8;background:linear-gradient(#2c4270 1px,#111c38 1px)}
+body.dark .row .toggle{background:#16244a;border-color:#4a6090}
+body.dark #tree .row[data-placement=inside]{background:#123d35;color:#c9f5ea}
+body.dark pre,body.dark .editor code{background:#0b1530}
+body.dark .md-source{background:#0d1733}
+body.dark .editor a{color:#9cc3ff}
+body.dark .excerpt mark{background:#e8b44d}
+body.dark dialog,body.dark dialog.note-picker{background:#111c3a;color:var(--ink)}
+body.dark .note-picker input,body.dark .note-picker .picker-list button{background:#0b1530;color:var(--ink);border-color:var(--line)}
+body.dark #save-now{background:var(--gold);color:var(--night);border-color:var(--gold)}
+body.dark #md-toggle[aria-pressed="true"]{background:#2a4a8a;color:#fff}
+body.dark #add-link{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
+body.dark #storage-state{background:#1d3a5a;color:#d7eaf3}
+body.dark.focus-mode .title,body.dark.focus-mode .md-source{background:transparent}
+body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
+#theme-toggle{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:.3rem .8rem;font-weight:700}
+#theme-toggle:hover{background:#ffffff26}
 .phone-only{display:none}
 /* Phone: compact header, one screen at a time (tree or note), larger touch targets. */
 @media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){
@@ -178,7 +206,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   .menubar>#share-backup{flex:1}
   .more{flex:none}
   .more>summary{padding-inline:1.1rem}
-  .menubar>#fullscreen,.menubar>#drive-open,.menubar>#import-opml,.menubar>#opml,.menubar>#protect,.menubar>#share-book{display:none}
+  #theme-toggle,.menubar>#fullscreen,.menubar>#drive-open,.menubar>#import-opml,.menubar>#opml,.menubar>#protect,.menubar>#share-book{display:none}
   .menubar>button,.more>summary{min-height:42px;font-size:.95rem}
   .more>summary{display:grid;place-items:center;height:100%}
   .more>div{position:fixed;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));min-width:0;max-height:70dvh;overflow:auto}
@@ -213,9 +241,9 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.1</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.2</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
-  <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button>
+  <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button><button id="theme-toggle" aria-pressed="false" title="Tema scuro per scrivere">☾ Scuro</button>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
@@ -224,7 +252,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
       <button id="backup">Scarica backup (compresso e cifrato)</button><button id="archive-open" hidden>Backup e cestino</button>
       <button id="restore">Importa backup</button><button id="lock" hidden>Blocca</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
       <button id="markdown">Esporta Markdown</button>
-      <button class="phone-only" data-forward="drive-open">Google Drive</button><button class="phone-only" data-forward="import-opml">OPML in</button><button class="phone-only" data-forward="opml">OPML out</button>
+      <button class="phone-only" data-forward="drive-open">Google Drive</button><button class="phone-only" data-forward="theme-toggle" id="theme-forward">Tema scuro</button><button class="phone-only" data-forward="import-opml">OPML in</button><button class="phone-only" data-forward="opml">OPML out</button>
       <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
     </div></details>
     <input id="opml-file" type="file" accept=".opml,.xml" hidden>
@@ -1849,7 +1877,7 @@ function updateCurrentName() {
   const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
   byId('current-name').textContent = name;
   byId('focus-toggle').disabled = !note;
-  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.1';
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.2';
 }
 // Web addresses written in a note become links: http(s)://…, www.… and bare domains such as esempio.com/pagina.
 const urlTlds = 'com|it|org|net|eu|info|biz|io|dev|app|me|co|uk|de|fr|es|ch|at|be|nl|pt|pl|se|no|dk|fi|ie|gr|ro|us|ca|au|br|jp|cn|in|ru|sm|va|edu|gov|ai|tv|online|site|shop|store|blog|tech|news|cloud|page|xyz|club|live|link|email|studio|agency|digital|media|web|website';
@@ -1996,6 +2024,18 @@ for (const area of [editor, mdSource]) {
   };
 }
 // --- Focus mode: hide everything except the open note ------------------------
+// Dark theme: remembered on this device.
+const themeButton = byId('theme-toggle');
+function setTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.textContent = dark ? '☀ Chiaro' : '☾ Scuro';
+  themeButton.title = dark ? 'Torna al tema chiaro' : 'Tema scuro per scrivere';
+  byId('theme-forward').textContent = dark ? 'Tema chiaro' : 'Tema scuro';
+  storeFlag('appotree-dark', dark);
+}
+setTheme(storedFlag('appotree-dark'));
+themeButton.onclick = () => setTheme(!document.body.classList.contains('dark'));
 const focusToggle = byId('focus-toggle');
 const focusExit = byId('focus-exit');
 const inFocus = () => document.body.classList.contains('focus-mode');

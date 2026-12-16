@@ -2,6 +2,10 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.3.2 · Appotree web e desktop · 16 dicembre 2026
+
+- Tema scuro per scrivere: pulsante ☾ Scuro / ☀ Chiaro in alto accanto a Focus (sul telefono in Altro). La scelta resta salvata sul dispositivo e vale anche in modalità Focus.
+
 ## 1.3.1 · Appotree web e desktop · 16 dicembre 2026
 
 - Diventano link anche gli indirizzi scritti senza www, come miglioramento.com o lucilio.it/marco (non gli indirizzi email).
