@@ -117,9 +117,23 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
 .editor pre code{background:none;padding:0}
 .md-source{display:block;width:100%;border:0;resize:none;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fbfcfd;tab-size:4}
 .md-source:focus{outline:none}
-#md-toggle[aria-pressed="true"]{background:#20547b;color:#fff;border-color:#173b56}
+#md-toggle[aria-pressed="true"],#focus-toggle[aria-pressed="true"]{background:#20547b;color:#fff;border-color:#173b56}
 .toolbar.markdown-mode [data-command]{display:none}
 .editor.drop-target,.md-source.drop-target{outline:2px dashed var(--accent);outline-offset:-6px}
+/* Focus mode: only the open note stays on screen. */
+body.focus-mode{background:var(--paper);height:100dvh}
+body.focus-mode .top,body.focus-mode aside,body.focus-mode #divider,body.focus-mode .note-actions,body.focus-mode .meta,body.focus-mode .toolbar,body.focus-mode .note-links,body.focus-mode .footer{display:none!important}
+body.focus-mode .layout{display:block;padding:0;flex:1 1 0;min-height:0;height:auto}
+body.focus-mode main{border:0;height:100%;overflow:auto}
+body.focus-mode .doc{height:auto;min-height:100%;max-width:46rem;margin:0 auto;padding:clamp(28px,9vh,96px) clamp(18px,4vw,40px) 30vh}
+body.focus-mode .title{border:0;padding:0 0 .7rem;font-size:clamp(1.35rem,3vw,1.9rem);background:transparent}
+body.focus-mode .title:focus{outline:none}
+body.focus-mode .editor{flex:none;overflow:visible;max-height:none;min-height:60vh;padding:0;font-size:1.1rem;line-height:1.8}
+body.focus-mode .editor:focus{outline:none}
+body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem}
+#focus-exit{position:fixed;top:10px;right:12px;z-index:5;opacity:.3;transition:opacity .2s}
+#focus-exit:hover,#focus-exit:focus-visible{opacity:1}
+@media(prefers-reduced-motion:reduce){#focus-exit{transition:none}}
 </style>
 </head>
 <body>
@@ -144,7 +158,7 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
   <main>
     <div class="doc" id="doc">
       <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
-        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire)">Focus</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
         <input id="md-file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden>
       </div></div>
       <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="65535">
@@ -199,6 +213,7 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
     <button value="cancel">Annulla</button>
   </form>
 </dialog>
+<button id="focus-exit" type="button" hidden title="Esci dalla modalità focus (Esc)">Esci dal focus</button>
 <dialog id="settings">
   <h2>Opzioni nota</h2>
   <label for="parent">Sposta sotto</label><select id="parent"></select>
@@ -934,10 +949,11 @@ function render() {
   byId('doc').hidden = !note;
   if (!note) { notebookTools.refresh(); mdSource.value = ''; }
   byId('empty').hidden = !!note;
+  if (!note && typeof setFocusMode === 'function' && inFocus()) setFocusMode(false);
   if (note) {
     title.value = note.title;
     editor.innerHTML = note.html;
-    if (markdownMode) showMarkdownSource(note);
+    if (markdownMode) { showMarkdownSource(note); fitSource(); }
     updateMetadata();
   }
   renderTree();
@@ -1486,6 +1502,7 @@ function setMarkdownMode(on) {
   editor.hidden = on;
   mdSource.hidden = !on;
   if (on) showMarkdownSource(active());
+  if (typeof fitSource === 'function') fitSource();
 }
 mdToggle.onmousedown = event => event.preventDefault();
 mdToggle.onclick = () => {
@@ -1671,6 +1688,35 @@ for (const area of [editor, mdSource]) {
     catch (error) { await alert('Impossibile leggere il file Markdown. ' + (error?.message || '')); }
   };
 }
+// --- Focus mode: hide everything except the open note ------------------------
+const focusToggle = byId('focus-toggle');
+const focusExit = byId('focus-exit');
+const inFocus = () => document.body.classList.contains('focus-mode');
+function setFocusMode(on) {
+  if (on && !active()) return;
+  document.body.classList.toggle('focus-mode', on);
+  focusExit.hidden = !on;
+  focusToggle.setAttribute('aria-pressed', String(on));
+  fitSource();
+  if (on) (markdownMode ? mdSource : editor).focus({preventScroll:true});
+  else if (focusToggle.isConnected && active()) focusToggle.focus({preventScroll:true});
+}
+// In focus mode the Markdown text grows with its content and the page scrolls.
+function fitSource() {
+  const grow = markdownMode && document.body.classList.contains('focus-mode');
+  mdSource.style.height = '';
+  if (grow) mdSource.style.height = mdSource.scrollHeight + 'px';
+}
+mdSource.addEventListener('input', fitSource);
+window.addEventListener('resize', fitSource);
+focusToggle.onclick = () => setFocusMode(!inFocus());
+focusExit.onclick = () => setFocusMode(false);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !inFocus() || event.defaultPrevented || event.isComposing ||
+      document.querySelector('dialog[open],.rename-node')) return;
+  event.preventDefault();
+  setFocusMode(false);
+});
 setMarkdownMode(markdownMode);
 byId('backup').onclick = async () => {
   try {
@@ -1730,6 +1776,7 @@ const shortcuts = [
   {key:'j', shift:true, label:'Nuova sottonota', action:() => { if (active()) create(current); }},
   {key:'f', label:'Cerca nel quaderno', action:() => { search.focus(); search.select(); }},
   {key:'s', label:'Salva', action:() => byId('save-now').click()},
+  {key:'f', shift:true, label:'Modalità focus', action:() => setFocusMode(!inFocus())},
   {key:'m', shift:true, label:'Scrivi in Markdown', action:() => mdToggle.click()},
   {key:'k', shift:true, label:'Blocca il quaderno protetto', action:lockWorkspace}
 ];

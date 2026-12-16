@@ -14,6 +14,7 @@ Download and extract the source archive or clone this repository. Open `appotree
 - Edit rich text and search titles and note bodies, including collapsed branches.
 - Write with Markdown: shortcuts while typing, or a Markdown view of the whole note.
 - Import a .md file into the open note, replacing or appending to its text.
+- Focus mode hides everything except the note you are writing.
 - Store the notebook locally with optional password-based encryption.
 - Import OPML trees alongside existing notes in your personal notebook.
 - Back up and restore JSON, or export the whole outline to Markdown or OPML 2.0.
