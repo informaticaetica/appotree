@@ -1,4 +1,6 @@
-# Appotree — Portable edition 1.1.0
+# Appotree — Portable edition 1.2.0
+
+Select + APPO and name a project to create Aspiration, Problem, Project with Actions and Deadlines, Opportunity and a progress journal. Type [[Title]] or use [[ Link ]], then follow the link above the editor. Choose a path for duplicate titles. Update the text of links after renaming their targets. Clear the search and drag the ⠿ handle onto the middle of a row to nest, or its top or bottom edge to reorder. A branch moves with all its children.
 
 An offline tree-based notebook that runs in your browser. Open [the public demo](https://lucilio.it/appotree/) or [download the portable edition](https://github.com/informaticaetica/appotree/archive/refs/heads/main.zip).
 

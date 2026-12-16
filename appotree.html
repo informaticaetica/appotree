@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.1.0">
+<meta name="application-version" content="1.2.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>appotree · Appunti · v1.1.0</title>
+<title>appotree · Appunti · v1.2.0</title>
 <style>
 :root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
 *{box-sizing:border-box}
@@ -90,11 +90,31 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #storage-state[data-tone="pending"]{background:#fff0c1;color:#604300}
 #storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
 @media(max-width:680px),(max-width:950px) and (pointer:coarse){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
+.navhead{flex-wrap:wrap;gap:4px}
+#add-appo,#add-link{font-weight:600;white-space:nowrap;color:#075b50;background:#e2f6ef;border:1px solid #89cdb9;border-radius:5px;padding:4px 7px}
+.note-links:empty{display:none}
+.note-links{flex:none;display:flex;gap:6px;overflow:auto;background:#edf6fb;padding:5px 10px}
+.note-links button,.note-picker .picker-list button{color:#145276;background:white;text-align:left;border:1px solid #b2cfe0;border-radius:5px;padding:5px 9px}
+.note-links button{max-width:22em;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;overflow:auto;background:white;color:#18324b;padding:18px;border:0;border-radius:12px}
+.note-picker .picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.note-picker h2{font-size:1.16rem;margin:0;color:#18324b}
+.note-picker p{font-size: .95rem;line-height:1.45;color:#35485c}
+.note-picker input{display:block;width:100%;padding:9px;color:#18324b;background:white;border:1px solid #879eb6;border-radius:5px;font-size:16px}
+.note-picker .picker-list{display:grid;gap:6px;margin-top:8px;max-height:40dvh;overflow:auto}
+.note-picker .picker-list button{overflow-wrap:anywhere;white-space:normal}
+.note-picker small{display:block}
+#tree .branch-grip{display:grid;place-items:center;flex:none;width:24px;min-height:26px;cursor:grab;color:#627991;touch-action:none;user-select:none;-webkit-user-select:none}
+#tree .moving{opacity:.55}
+#tree .row[data-placement=inside]{outline:2px solid #158369;outline-offset:-2px;background:#d9f4ed;color:#153a32}
+#tree .row[data-placement=before]{box-shadow:inset 0 3px #138368}
+#tree .row[data-placement=after]{box-shadow:inset 0 -3px #138368}
+@media(pointer:coarse){#tree .branch-grip{width:34px;min-height:38px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno <small>v1.1.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><span aria-hidden="true">a</span>appotree · Quaderno <small>v1.2.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
@@ -583,6 +603,205 @@ function beginRename(label, note) {
     finish(event.key === 'Enter', true);
   };
 }
+// Appotree 1.2 — notebook tools. Only plain [[titles]] are stored in note bodies.
+function setupNotebookTools(){
+  const blocked=()=>working || (vault && !vaultKey);
+  const el=(tag,text,cls)=>{
+    const node=document.createElement(tag);
+    if(text!==undefined) node.textContent=text;
+    if(cls) node.className=cls;
+    return node;
+  };
+  function button(text,run,tip){
+    const b=el('button',text);
+    b.type='button';
+    if(tip)b.title=tip;
+    b.onclick=run;
+    return b;
+  }
+  const links=el('div',undefined,'note-links');
+  links.setAttribute('aria-label','Collegamenti nella nota');
+  const modal=el('dialog',undefined,'note-picker');
+  modal.setAttribute('aria-labelledby','picker-title');
+  document.body.append(modal);
+  const nav=byId('new').parentElement;
+  const add=button('+ APPO',project,'Crea un progetto con il metodo APPO');
+  add.id='add-appo';
+  nav.append(add);
+  const linkBtn=button('[[ Link ]]',()=>pick(), 'Inserisci un collegamento a una nota');
+  linkBtn.id='add-link';
+  linkBtn.onmousedown=e=>e.preventDefault();
+  byId('doc').querySelector('.toolbar').append(linkBtn);
+  editor.before(links);
+  const norm=s=>searchText(s).toLocaleLowerCase('it');
+  const matches=text=>notes.filter(n=>norm(n.title)===norm(text));
+  function reveal(id){
+    if(blocked()||!notes.some(n=>n.id===id))return;
+    search.value='';
+    openNote(id);
+    byId('node-label-'+id)?.scrollIntoView({block:'nearest'});
+  }
+  function show(titleText){
+    const heading=el('h2',titleText);
+    heading.id='picker-title';
+    const close=button('Chiudi',()=>modal.close());
+    const top=el('div',undefined,'picker-head');
+    top.append(heading,close);
+    modal.replaceChildren(top);
+  }
+  modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()});
+  function pick(target=''){
+    if(blocked()||!active())return;
+    const selection=getSelection();
+    const range=selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+      ? selection.getRangeAt(0).cloneRange() : null;
+    show(target?'Apri collegamento':'Collega una nota');
+    const filter=el('input');
+    filter.type='search';
+    filter.placeholder='Cerca una nota';
+    filter.setAttribute('aria-label',filter.placeholder);
+    const list=el('div',undefined,'picker-list');
+    const hint=el('p',target?'Seleziona il percorso corretto.':'Puoi anche scrivere [[Titolo]] nel testo. Il nome deve corrispondere al titolo attuale.');
+    modal.append(hint);
+    if(!target)modal.append(filter);
+    modal.append(list);
+    function redraw(){
+      const items=target?matches(target):notes.filter(n=>n.title.trim()&&n.id!==current&&norm(n.title).includes(norm(filter.value)));
+      const index=structure().index;
+      list.replaceChildren();
+      if(!items.length)list.append(el('p',target?'Nessuna nota con questo titolo. Correggi il testo fra parentesi o crea la nota.':'Nessuna nota disponibile.'));
+      if(target&&!items.length&&target.length<=title.maxLength)list.append(button('Crea «'+target+'»',()=>{
+        if(blocked()||matches(target).length)return;
+        modal.close();
+        const n={id:uid(),title:target,parent:null,html:''};
+        notes.push(n);reveal(n.id);
+      }));
+      for(const n of items){
+        const b=button(pathTo(n,index),()=>{
+          if(blocked())return;
+          if(target){modal.close();reveal(n.id);return}
+          if(/[\[\]\r\n]/.test(n.title)){hint.textContent='Rimuovi le parentesi quadre dal titolo prima di collegarlo.';return}
+          modal.close();
+          editor.focus();
+          const r=range&&editor.contains(range.commonAncestorContainer)?range:document.createRange();
+          if(r!==range){r.selectNodeContents(editor);r.collapse(false)}
+          const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+          document.execCommand('insertText',false,'[['+n.title.trim()+']]');
+          capture();
+        });
+        if(target&&items.length>1)b.append(el('small',noteBodyText(n).slice(0,72)));
+        list.append(b);
+      }
+    }
+    filter.oninput=redraw;redraw();modal.showModal();
+    if(!target)filter.focus();
+  }
+  function refresh(){
+    links.replaceChildren();
+    if(!active() || (vault&&!vaultKey))return;
+    const seen=new Set();
+    for(const found of editor.innerText.matchAll(/\[\[([^\[\]\r\n]+)\]\]/g)){
+      const text=found[1].trim(),key=norm(text);
+      if(!key||seen.has(key))continue;
+      seen.add(key);
+      const b=button('↗ '+text,()=>{
+        const items=matches(text);
+        if(items.length===1)reveal(items[0].id);else pick(text);
+      },'Apri '+text);
+      links.append(b);
+    }
+  }
+  function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
+  function project(){
+    if(blocked())return;
+    show('Nuovo progetto APPO');
+    const form=el('form'),input=el('input');
+    input.type='text';input.required=true;input.maxLength=title.maxLength;
+    input.placeholder='Nome del progetto';input.setAttribute('aria-label',input.placeholder);
+    const createBtn=el('button','Crea progetto','primary');
+    createBtn.type='submit';
+    form.append(input,el('p','Un nuovo ramo con le quattro fasi del metodo APPO, azioni, scadenze e diario dei progressi.'),createBtn);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(blocked()||!input.value.trim()){input.focus();return}
+      const batch=[];
+      function node(parent,title,question){
+        const id=uid();
+        batch.push({id,parent,title,html:'<p>'+question+'</p>'});
+        return id;
+      }
+      const rootId=node(null,input.value.trim(),'Quale domanda voglio affrontare? Quando rivedrò la mia decisione?');
+      node(rootId,'Aspirazione','Che cosa desidero? Da quale segnale concreto riconoscerò il risultato?');
+      node(rootId,'Problema','Che cosa mi ostacola? Quali fatti ho osservato e quali ipotesi devo verificare?');
+      const plan=node(rootId,'Progetto','Quale prova posso fare? Come valuterò il risultato?');
+      node(plan,'Azioni','Qual è il primo passo? Chi lo farà?');
+      node(plan,'Scadenze','Quando inizio? In quale giorno verificherò i progressi?');
+      node(rootId,'Opportunità','Che cosa è diventato possibile? Chi potrei coinvolgere?');
+      node(rootId,'Diario dei progressi','Data · Previsione · Risultato · Costo della scelta · Prossima prova');
+      notes.push(...batch);
+      modal.close();reveal(rootId);
+    };
+    modal.append(form);modal.showModal();input.focus();
+  }
+  // Pointer capture works with a mouse, pen or finger. A drop uses the same
+  // parent field and sibling order as the keyboard commands.
+  let drag=null;
+  function clear(){
+    if(!drag)return;
+    drag.mark?.removeAttribute('data-placement');
+    drag.source.classList.remove('moving');
+    drag=null;
+  }
+  function move(src,dst,how){
+    if(blocked()||search.value||!notes.includes(src)||!notes.includes(dst)||
+       descendants(src.id,structure().children).has(dst.id))return;
+    notes.splice(notes.indexOf(src),1);
+    src.parent=how==='inside'?dst.id:dst.parent;
+    if(how==='inside'){notes.push(src);collapsed.delete(dst.id)}
+    else notes.splice(notes.indexOf(dst)+(how==='after'?1:0),0,src);
+    openNote(src.id,true);
+    byId('node-label-'+src.id)?.scrollIntoView({block:'nearest'});
+  }
+  function handle(row,n){
+    row.dataset.noteId=n.id;
+    const grip=el('span','⠿','branch-grip');
+    grip.title='Trascina sul nome per annidare, sul bordo per riordinare';
+    grip.setAttribute('aria-hidden','true');
+    row.append(grip);
+    grip.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||blocked()||search.value||document.querySelector('.rename-node'))return;
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      drag={source:row,pointer:e.pointerId};
+      row.classList.add('moving');
+    };
+    grip.onpointermove=e=>{
+      if(!drag||drag.pointer!==e.pointerId)return;
+      const rect=tree.getBoundingClientRect();
+      if(e.clientY<rect.top+24)tree.scrollTop-=14;
+      else if(e.clientY>rect.bottom-24)tree.scrollTop+=14;
+      drag.mark?.removeAttribute('data-placement');drag.mark=null;
+      const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('.row');
+      if(!dest||!tree.contains(dest)||dest===row)return;
+      const box=dest.getBoundingClientRect();
+      const f=(e.clientY-box.top)/box.height;
+      drag.mark=dest;
+      dest.dataset.placement=f<.26?'before':f>.74?'after':'inside';
+    };
+    grip.onpointerup=e=>{
+      if(!drag||drag.pointer!==e.pointerId)return;
+      const dest=drag.mark;
+      const how=dest?.dataset.placement;
+      clear();
+      if(dest)move(n,notes.find(item=>item.id===dest.dataset.noteId),how);
+    };
+    grip.onpointercancel=grip.onlostpointercapture=clear;
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
+  return {handle,refresh};
+}
+
+const notebookTools=setupNotebookTools();
 function renderTree() {
   const {index, children} = structure();
   const query = searchText(search.value).toLocaleLowerCase('it');
@@ -637,6 +856,7 @@ function renderTree() {
     if (note.id === current) label.setAttribute('aria-current','page');
     label.id = 'node-label-' + note.id;
     row.append(label);
+    if (!isSearch) notebookTools.handle(row,note);
     fragment.append(row);
   }
   if (query) {
@@ -672,6 +892,7 @@ function renderTree() {
   tree.replaceChildren(fragment);
 }
 function updateMetadata() {
+  notebookTools.refresh();
   byId('crumb').textContent = pathTo(active(), structure().index);
   const words = editor.innerText.trim().match(/\S+/g)?.length || 0;
   byId('words').textContent = words + (words === 1 ? ' parola' : ' parole');
@@ -679,6 +900,7 @@ function updateMetadata() {
 function render() {
   const note = active();
   byId('doc').hidden = !note;
+  if (!note) notebookTools.refresh();
   byId('empty').hidden = !!note;
   if (note) {
     title.value = note.title;
