@@ -2145,6 +2145,8 @@ const driveStatus = byId('drive-status');
 const driveKey = 'appotree-drive-v1';
 const driveFolderName = 'Appotree backup';
 const driveKeep = 60;
+// OAuth client of the Google Cloud project «Appotree», authorized for https://marcocostanzo.com (not a secret).
+const driveDefaultClient = window.origin === 'https://marcocostanzo.com' ? '276731975967-f7sh48nmoi9g1hth48gqtlcplpkkgc0a.apps.googleusercontent.com' : '';
 let driveBusy = false;
 let driveTimer = null;
 let driveAccess = null; // {token, until}
@@ -2173,7 +2175,7 @@ function driveTokenValid() {
 async function driveToken(interactive = true) {
   if (driveTokenValid()) return driveAccess.token;
   if (!interactive) throw Error('Accesso a Google scaduto: apri «Backup Drive» e salva a mano.');
-  const clientId = driveConfig().clientId;
+  const clientId = driveConfig().clientId || driveDefaultClient;
   if (!clientId) throw Error('Inserisci prima l’ID client Google.');
   await loadGis();
   return new Promise((resolve, reject) => {
@@ -2252,7 +2254,7 @@ async function uploadToDrive(interactive = true) {
 }
 function scheduleDriveBackup() {
   const config = driveConfig();
-  if (!config.auto || !config.clientId || !vaultKey || shared || driveTimer) return;
+  if (!config.auto || !(config.clientId || driveDefaultClient) || !vaultKey || shared || driveTimer) return;
   const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
   driveTimer = setTimeout(async () => {
     driveTimer = null;
@@ -2283,8 +2285,8 @@ function saveDriveSettings() {
   const config = driveConfig();
   const clientId = byId('drive-client').value.trim();
   if (clientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) throw Error('L’ID client Google finisce con .apps.googleusercontent.com.');
-  if (clientId !== (config.clientId || '')) { driveAccess = null; delete config.folder; }
-  config.clientId = clientId;
+  if (clientId !== (config.clientId || driveDefaultClient)) { driveAccess = null; delete config.folder; }
+  config.clientId = clientId === driveDefaultClient ? '' : clientId;
   config.auto = byId('drive-auto').checked;
   storeDriveConfig(config);
 }
@@ -2305,7 +2307,7 @@ async function driveTask(task) {
 function openDrive() {
   if (shared || driveDialog.open) return;
   const config = driveConfig();
-  byId('drive-client').value = config.clientId || '';
+  byId('drive-client').value = config.clientId || driveDefaultClient;
   byId('drive-auto').checked = !!config.auto;
   driveStatus.textContent = config.last ? 'Ultimo backup da questo dispositivo: ' + githubClock.format(new Date(config.last)) + '.' : '';
   byId('drive-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
