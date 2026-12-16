@@ -139,13 +139,14 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 .security-list{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
 .security-list dt{font-weight:650}.security-list dd{margin:0}
 #security{width:min(600px,calc(100% - 24px))}
-#github,#site-backup{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
+#github,#site-backup,#drive{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
 #github input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px}
-#github .check,#site-backup .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
-#github .github-actions,#site-backup .github-actions{margin:14px 0}
+#github .check,#site-backup .check,#drive .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
+#github .github-actions,#site-backup .github-actions,#drive .github-actions{margin:14px 0}
 #github .secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
-#site-backup select{display:block;width:100%;margin:4px 0 10px}
-#github-status,#site-status{color:#173b56;font-weight:600;min-height:1.4em}
+#site-backup select,#drive select{display:block;width:100%;margin:4px 0 10px}
+#drive input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px;font-family:monospace;font-size:.85rem}
+#github-status,#site-status,#drive-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 </style>
 </head>
@@ -155,7 +156,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button><button id="shortcuts">Scorciatoie</button>
+    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button><button id="drive-open">Backup Drive</button><button id="shortcuts">Scorciatoie</button>
     <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><input id="opml-file" type="file" accept=".opml,.xml" hidden>
     <button id="opml">Esporta OPML</button><button id="archive-open" hidden>Backup e cestino</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
@@ -237,7 +238,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   </form>
   <div id="password-start" hidden>
     <p>Hai già un quaderno cifrato?</p>
-    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button><button id="start-site" type="button" hidden>Ripristina dal sito</button></div>
+    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button><button id="start-site" type="button" hidden>Ripristina dal sito</button><button id="start-drive" type="button">Ripristina da Google Drive</button></div>
   </div>
   <p class="security-note">Cifratura AES-256-GCM con chiave PBKDF2-SHA-256 (600.000 iterazioni). <button id="password-security" type="button" class="linklike">Dettagli</button></p>
 </dialog>
@@ -248,7 +249,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <dt>Algoritmo</dt><dd>AES-256-GCM (Web Crypto API del browser). GCM rileva anche qualsiasi modifica al file cifrato.</dd>
     <dt>Chiave</dt><dd>Derivata dalla password con PBKDF2-HMAC-SHA-256, 600.000 iterazioni e sale casuale di 128 bit. La chiave non è esportabile e resta in memoria solo finché il quaderno è sbloccato.</dd>
     <dt>Ogni salvataggio</dt><dd>Usa un vettore di inizializzazione casuale di 96 bit.</dd>
-    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su GitHub e sul sito, token di GitHub.</dd>
+    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su Google Drive, su GitHub e sul sito, token di GitHub.</dd>
     <dt>Non cifrati</dt><dd>Esportazioni Markdown e OPML (chiedono conferma), testo copiato negli appunti e quaderno condiviso online.</dd>
     <dt>Password</dt><dd>Non viene mai salvata né inviata. Se la dimentichi, le note non si possono recuperare.</dd>
   </dl>
@@ -288,6 +289,22 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="actions"><button id="site-load" type="button">Aggiorna elenco</button><button id="site-restore" type="button">Ripristina questa versione</button></div>
   <p id="site-status" role="status"></p>
   <button id="site-close" type="button">Chiudi</button>
+</dialog>
+<dialog id="drive" aria-labelledby="drive-title">
+  <h2 id="drive-title">Backup su Google Drive</h2>
+  <p class="security-note">Su Drive va solo il quaderno già cifrato sul tuo dispositivo con AES-256-GCM: Google non conosce la password e non può leggere le note. Appotree chiede l’accesso solo ai file che crea lui (cartella «Appotree backup»), non al resto del tuo Drive.</p>
+  <label for="drive-client">ID client Google</label>
+  <input id="drive-client" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+  <label class="check"><input id="drive-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti, finché l’accesso a Google è attivo)</label>
+  <div class="actions github-actions">
+    <button id="drive-save" type="button">Salva ora su Drive</button>
+    <button id="drive-restore-last" type="button">Ripristina l’ultimo backup</button>
+  </div>
+  <label for="drive-versions">Versioni salvate</label>
+  <select id="drive-versions"><option value="">Premi «Aggiorna elenco»</option></select>
+  <div class="actions"><button id="drive-load" type="button">Aggiorna elenco</button><button id="drive-restore" type="button">Ripristina questa versione</button></div>
+  <p id="drive-status" role="status"></p>
+  <button id="drive-close" type="button">Chiudi</button>
 </dialog>
 <dialog id="keys" aria-labelledby="keys-title">
   <h2 id="keys-title">Scorciatoie</h2>
@@ -468,7 +485,7 @@ function save() {
       showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       confirmSaved(!!encrypted);
-      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); }
+      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); scheduleDriveBackup(); }
       return true;
     } catch {
       showStorage('Locale · non salvato','error');
@@ -559,6 +576,7 @@ passwordDialog.onclose = () => {
 byId('start-import').onclick = () => byId('restore').click();
 byId('start-github').onclick = () => { passwordDialog.close(); openGithub(); };
 byId('start-site').onclick = () => { passwordDialog.close(); openSiteBackup(); };
+byId('start-drive').onclick = () => { passwordDialog.close(); openDrive(); };
 byId('password-security').onclick = () => byId('security').showModal();
 byId('security-open').onclick = () => byId('security').showModal();
 byId('password-form').onsubmit = async event => {
@@ -2089,11 +2107,9 @@ function openSiteBackup() {
   byId('site-save').disabled = !vaultKey;
   siteDialog.showModal();
 }
-if (siteBackup) {
-  // On the site the backup goes there: the GitHub option stays available elsewhere.
-  byId('site-open').hidden = byId('start-site').hidden = false;
-  byId('github-open').hidden = byId('start-github').hidden = true;
-}
+// Google Drive is the main online backup. GitHub and the website stay available where already in use.
+byId('github-open').hidden = byId('start-github').hidden = !githubConfig().repo;
+byId('site-open').hidden = byId('start-site').hidden = !siteBackup || !siteConfig().last;
 byId('site-open').onclick = openSiteBackup;
 byId('site-close').onclick = () => siteDialog.close();
 siteDialog.oncancel = event => { if (siteBusy) event.preventDefault(); };
@@ -2119,6 +2135,206 @@ byId('site-restore').onclick = () => siteTask(async () => {
   const id = byId('site-versions').value;
   if (!id) throw Error('Scegli prima una versione dall’elenco.');
   await restoreFromSite(id);
+  return '';
+});
+// --- Encrypted backup on Google Drive ----------------------------------------
+// Google Identity Services gives a short-lived access token (about one hour) for the drive.file scope:
+// Appotree can see only the files it created. Every backup is a new file in «Appotree backup»; the last 60 are kept.
+const driveDialog = byId('drive');
+const driveStatus = byId('drive-status');
+const driveKey = 'appotree-drive-v1';
+const driveFolderName = 'Appotree backup';
+const driveKeep = 60;
+let driveBusy = false;
+let driveTimer = null;
+let driveAccess = null; // {token, until}
+let gisLoading = null;
+function driveConfig() {
+  try { return JSON.parse(localStorage.getItem(driveKey)) || {}; } catch { return {}; }
+}
+function storeDriveConfig(config) {
+  try { localStorage.setItem(driveKey, JSON.stringify(config)); } catch {}
+}
+function loadGis() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  gisLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => { gisLoading = null; reject(Error('Non riesco a caricare l’accesso Google. Controlla la connessione.')); };
+    document.head.append(script);
+  });
+  return gisLoading;
+}
+function driveTokenValid() {
+  return driveAccess && driveAccess.until > Date.now() + 60000;
+}
+async function driveToken(interactive = true) {
+  if (driveTokenValid()) return driveAccess.token;
+  if (!interactive) throw Error('Accesso a Google scaduto: apri «Backup Drive» e salva a mano.');
+  const clientId = driveConfig().clientId;
+  if (!clientId) throw Error('Inserisci prima l’ID client Google.');
+  await loadGis();
+  return new Promise((resolve, reject) => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: response => {
+        if (response.error || !response.access_token) { reject(Error('Accesso a Google non concesso.')); return; }
+        driveAccess = {token: response.access_token, until: Date.now() + (Number(response.expires_in) || 3600) * 1000};
+        resolve(driveAccess.token);
+      },
+      error_callback: error => reject(Error(error?.type === 'popup_closed' ? 'Finestra di Google chiusa prima di concedere l’accesso.' :
+        error?.type === 'popup_failed_to_open' ? 'Il browser ha bloccato la finestra di Google: consenti i popup per questo sito.' : 'Accesso a Google non riuscito.'))
+    });
+    client.requestAccessToken({prompt: ''});
+  });
+}
+async function driveRequest(url, {method = 'GET', body, headers = {}, raw = false, interactive = true} = {}) {
+  const token = await driveToken(interactive);
+  const response = await fetch(url.startsWith('https:') ? url : 'https://www.googleapis.com/drive/v3/' + url, {
+    method, cache:'no-store', signal:AbortSignal.timeout(30000), body,
+    headers:{'Authorization':'Bearer ' + token, ...headers}
+  });
+  if (response.status === 401) driveAccess = null;
+  if (!response.ok) throw Error(
+    response.status === 401 ? 'Accesso a Google scaduto. Riprova: ti verrà chiesto di nuovo.' :
+    response.status === 403 ? 'Google ha rifiutato la richiesta: controlla che la Google Drive API sia attiva nel progetto.' :
+    response.status === 404 ? 'File non trovato su Drive.' :
+    'Google Drive non risponde (errore ' + response.status + ').');
+  if (method === 'DELETE') return null;
+  return raw ? response.text() : response.json();
+}
+async function driveFolder(interactive = true) {
+  const config = driveConfig();
+  if (config.folder) {
+    try {
+      const folder = await driveRequest('files/' + config.folder + '?fields=id,trashed', {interactive});
+      if (!folder.trashed) return config.folder;
+    } catch (error) { if (!/non trovato/.test(error.message)) throw error; }
+  }
+  const query = "name='" + driveFolderName + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const found = await driveRequest('files?fields=files(id)&q=' + encodeURIComponent(query), {interactive});
+  const id = found.files[0]?.id || (await driveRequest('files?fields=id', {method:'POST', interactive,
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:driveFolderName, mimeType:'application/vnd.google-apps.folder'})})).id;
+  const next = driveConfig();
+  next.folder = id;
+  storeDriveConfig(next);
+  return id;
+}
+async function driveFiles(folder, interactive = true) {
+  const query = "'" + folder + "' in parents and trashed=false";
+  return (await driveRequest('files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,createdTime)&q=' + encodeURIComponent(query), {interactive})).files;
+}
+async function uploadToDrive(interactive = true) {
+  if (shared) throw Error('Il backup su Drive è disponibile per il quaderno personale.');
+  if (!vault || !vaultKey) throw Error('Sblocca il quaderno prima del backup.');
+  if (!await pendingSave) throw Error('Il salvataggio locale non è riuscito.');
+  const {version, salt, iv, content} = JSON.parse(JSON.stringify(vault));
+  if (version !== 2 || !content) throw Error('Il quaderno non è cifrato: backup annullato.');
+  const folder = await driveFolder(interactive);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const boundary = 'appotree-' + crypto.randomUUID();
+  const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify({name:'appotree-' + stamp + '.json', parents:[folder], mimeType:'application/json',
+      description:'Quaderno Appotree cifrato (AES-256-GCM, PBKDF2-SHA-256 600.000 iterazioni).'}) +
+    '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify({version, salt, iv, content}) + '\r\n--' + boundary + '--';
+  await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', body, interactive,
+    headers:{'Content-Type':'multipart/related; boundary=' + boundary}});
+  const config = driveConfig();
+  config.last = Date.now();
+  storeDriveConfig(config);
+  try {
+    for (const old of (await driveFiles(folder, interactive)).slice(driveKeep)) await driveRequest('files/' + old.id, {method:'DELETE', interactive});
+  } catch {}
+  return 'Backup cifrato salvato su Google Drive alle ' + githubClock.format(new Date()) + '.';
+}
+function scheduleDriveBackup() {
+  const config = driveConfig();
+  if (!config.auto || !config.clientId || !vaultKey || shared || driveTimer) return;
+  const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
+  driveTimer = setTimeout(async () => {
+    driveTimer = null;
+    if (driveBusy || !vaultKey) return;
+    driveBusy = true;
+    try { status.textContent = await uploadToDrive(false); }
+    catch (error) { status.textContent = 'Backup Drive non eseguito: ' + error.message; }
+    finally { driveBusy = false; }
+  }, wait);
+}
+async function restoreFromDrive(id) {
+  if (!id) {
+    const files = await driveFiles(await driveFolder());
+    if (!files.length) throw Error('Nessun backup su Drive.');
+    id = files[0].id;
+  }
+  let data;
+  try { data = JSON.parse(await driveRequest('files/' + id + '?alt=media', {raw:true})); } catch (error) {
+    throw error instanceof SyntaxError ? Error('Il file su Drive non è un backup di Appotree.') : error;
+  }
+  if (data?.version !== 2 || !data.content) throw Error('Il file su Drive non è un quaderno cifrato di Appotree.');
+  driveDialog.close();
+  importVault = data;
+  passwordPrompt('import');
+  importVault = data;
+}
+function saveDriveSettings() {
+  const config = driveConfig();
+  const clientId = byId('drive-client').value.trim();
+  if (clientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) throw Error('L’ID client Google finisce con .apps.googleusercontent.com.');
+  if (clientId !== (config.clientId || '')) { driveAccess = null; delete config.folder; }
+  config.clientId = clientId;
+  config.auto = byId('drive-auto').checked;
+  storeDriveConfig(config);
+}
+async function driveTask(task) {
+  if (driveBusy) return;
+  driveBusy = true;
+  const controls = driveDialog.querySelectorAll('button,input,select');
+  driveStatus.textContent = 'Operazione in corso…';
+  try {
+    saveDriveSettings();
+    const running = task();
+    controls.forEach(control => control.disabled = true);
+    driveStatus.textContent = await running || '';
+  }
+  catch (error) { driveStatus.textContent = error.message; }
+  finally { driveBusy = false; controls.forEach(control => control.disabled = false); byId('drive-save').disabled = !vaultKey || shared; }
+}
+function openDrive() {
+  if (shared || driveDialog.open) return;
+  const config = driveConfig();
+  byId('drive-client').value = config.clientId || '';
+  byId('drive-auto').checked = !!config.auto;
+  driveStatus.textContent = config.last ? 'Ultimo backup da questo dispositivo: ' + githubClock.format(new Date(config.last)) + '.' : '';
+  byId('drive-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
+  byId('drive-save').disabled = !vaultKey;
+  driveDialog.showModal();
+  loadGis().catch(() => {});
+}
+byId('drive-open').onclick = openDrive;
+byId('drive-close').onclick = () => { try { saveDriveSettings(); } catch {} driveDialog.close(); };
+driveDialog.oncancel = event => { if (driveBusy) event.preventDefault(); };
+driveDialog.onclose = () => { if (!passwordDialog.open) setTimeout(requireProtection, 0); };
+byId('drive-auto').onchange = () => driveTask(async () => {
+  scheduleDriveBackup();
+  return byId('drive-auto').checked ? 'Backup automatico attivo su questo dispositivo.' : 'Backup automatico disattivato.';
+});
+byId('drive-save').onclick = () => driveTask(() => uploadToDrive(true));
+byId('drive-restore-last').onclick = () => driveTask(async () => { await restoreFromDrive(''); return ''; });
+byId('drive-load').onclick = () => driveTask(async () => {
+  const files = await driveFiles(await driveFolder());
+  const select = byId('drive-versions');
+  select.replaceChildren();
+  for (const file of files) select.add(new Option(githubClock.format(new Date(file.createdTime)), file.id));
+  if (!files.length) select.add(new Option('Nessun backup ancora', ''));
+  return files.length ? files.length + ' versioni su Drive.' : '';
+});
+byId('drive-restore').onclick = () => driveTask(async () => {
+  const id = byId('drive-versions').value;
+  if (!id) throw Error('Scegli prima una versione dall’elenco.');
+  await restoreFromDrive(id);
   return '';
 });
 setMarkdownMode(markdownMode);
