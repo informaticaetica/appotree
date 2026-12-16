@@ -143,6 +143,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 #github input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px}
 #github .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
 #github .github-actions{margin:14px 0}
+#github .secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
 #github-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 </style>
@@ -235,7 +236,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <label for="github-repo">Repository</label>
     <input id="github-repo" required placeholder="utente/appotree-backup" pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" autocomplete="off" spellcheck="false">
     <label for="github-token">Token di accesso</label>
-    <input id="github-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+    <input id="github-token" type="text" class="secret" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore>
     <label class="check"><input id="github-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti)</label>
     <div class="actions"><button type="submit">Salva impostazioni</button><button id="github-forget" type="button">Dimentica token</button></div>
   </form>
@@ -1843,7 +1844,7 @@ async function githubRequest(path, {method = 'GET', body, raw = false, missingOk
   });
   if (response.status === 404 && missingOk) return null;
   if (!response.ok) {
-    throw Error(response.status === 401 ? 'Token non valido o scaduto.' :
+    throw Error(response.status === 401 ? 'GitHub non riconosce il token (non valido, revocato o scaduto). Rigeneralo su GitHub e incollalo di nuovo.' :
       response.status === 403 ? 'Il token non ha il permesso Contents (lettura e scrittura) su questo repository, oppure GitHub ha limitato le richieste.' :
       response.status === 404 ? 'Repository o backup non trovato. Controlla il nome del repository e i permessi del token.' :
       response.status === 409 || response.status === 422 ? 'Il backup è cambiato nel frattempo. Riprova.' :
@@ -1931,15 +1932,21 @@ byId('github-form').onsubmit = event => {
     config.repo = byId('github-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
     if (!/^[\w.-]+\/[\w.-]+$/.test(config.repo)) throw Error('Scrivi il repository come utente/nome.');
     config.auto = byId('github-auto').checked;
-    const typed = byId('github-token').value.trim();
-    if (typed) githubToken = typed;
+    const typed = byId('github-token').value.replace(/\s+/g, '');
+    if (typed) {
+      // Accept only something shaped like a GitHub token: a saved password filled in by the browser,
+      // or text pasted next to it, would otherwise be sent and rejected by GitHub.
+      const found = typed.match(/(github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/);
+      if (!found || found[0] !== typed) throw Error('Questo non sembra un token GitHub: deve iniziare con github_pat_ e contenere solo il token. Svuota il campo e incolla di nuovo il token copiato da GitHub.');
+      githubToken = typed;
+    }
     if (githubToken && vaultKey) config.token = await seal(githubToken, vaultKey, vault.salt);
     storeGithubConfig(config);
     byId('github-token').value = '';
     // Check the repository and the token with a harmless read.
     const repo = await fetch('https://api.github.com/repos/' + config.repo, {cache:'no-store', signal:AbortSignal.timeout(20000),
       headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer ' + await currentGithubToken(),'X-GitHub-Api-Version':'2022-11-28'}});
-    if (!repo.ok) throw Error(repo.status === 401 ? 'Token non valido o scaduto.' : 'Non trovo il repository con questo token. Controlla nome e permessi.');
+    if (!repo.ok) throw Error(repo.status === 401 ? 'GitHub non riconosce il token (non valido, revocato o scaduto). Rigeneralo su GitHub e incollalo di nuovo.' : 'Non trovo il repository con questo token. Controlla nome e permessi.');
     const info = await repo.json();
     const warning = info.private ? '' : ' Attenzione: il repository è pubblico. Il file resta cifrato, ma è meglio renderlo privato.';
     return (vaultKey ? 'Impostazioni salvate. Il token è conservato cifrato.' : 'Accesso verificato. Ripristina il backup per continuare.') + warning;
