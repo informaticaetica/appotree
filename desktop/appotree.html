@@ -110,6 +110,16 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
 #tree .row[data-placement=before]{box-shadow:inset 0 3px #138368}
 #tree .row[data-placement=after]{box-shadow:inset 0 -3px #138368}
 @media(pointer:coarse){#tree .branch-grip{width:34px;min-height:38px}}
+.editor a{color:var(--accent)}
+.editor hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+.editor blockquote{margin:.6em 0;padding:.1em 0 .1em .9em;border-left:3px solid var(--line);color:var(--dim)}
+.editor code{background:#eef3f7;border-radius:3px;padding:0 .25em;font-size:.92em}
+.editor pre code{background:none;padding:0}
+.md-source{display:block;width:100%;border:0;resize:none;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fbfcfd;tab-size:4}
+.md-source:focus{outline:none}
+#md-toggle[aria-pressed="true"]{background:#20547b;color:#fff;border-color:#173b56}
+.toolbar.markdown-mode [data-command]{display:none}
+.editor.drop-target,.md-source.drop-target{outline:2px dashed var(--accent);outline-offset:-6px}
 </style>
 </head>
 <body>
@@ -134,7 +144,8 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
   <main>
     <div class="doc" id="doc">
       <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
-        <button id="child">+ Sottocartella</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+        <input id="md-file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden>
       </div></div>
       <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="65535">
       <div class="toolbar" role="group" aria-label="Formattazione">
@@ -146,8 +157,10 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
         <button data-command="insertUnorderedList">Elenco</button>
         <button data-command="insertOrderedList">Numerato</button>
         <button data-command="formatBlock" data-value="pre">Codice</button>
+        <button id="md-toggle" aria-pressed="false" title="Scrivi la nota in Markdown">Markdown</button>
       </div>
-      <div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenuto della nota" data-placeholder="Scrivi qui…"></div>
+      <div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenuto della nota" data-placeholder="Scrivi qui… # Titolo, - elenco, **grassetto**"></div>
+      <textarea id="md-source" class="editor md-source" aria-label="Contenuto della nota in Markdown" placeholder="# Titolo&#10;&#10;Testo con **grassetto**, *corsivo*, `codice` e [link](https://esempio.it).&#10;&#10;- elenco&#10;1. numerato&#10;&gt; citazione" spellcheck="true" hidden></textarea>
       <footer class="footer"><span id="status" role="status"></span><span id="words"></span></footer>
     </div>
     <div class="doc" id="empty" hidden><h1>Il tuo quaderno è vuoto</h1><button class="primary" id="first">Crea una nota</button></div>
@@ -176,6 +189,15 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
   <h2 id="keys-title">Scorciatoie</h2>
   <dl id="key-list"><dt>Cartella allo stesso livello</dt><dd><kbd>Invio</kbd></dd><dt>Sottocartella</dt><dd><kbd>Maiusc + Invio</kbd></dd><dt>Indenta</dt><dd><kbd>Tab</kbd></dd><dt>Risali di livello</dt><dd><kbd>Maiusc + Tab</kbd></dd></dl>
   <form method="dialog"><button>Chiudi</button></form>
+</dialog>
+<dialog id="md-import" aria-labelledby="md-import-title">
+  <h2 id="md-import-title">Importa Markdown</h2>
+  <p id="md-import-text"></p>
+  <form method="dialog" class="actions">
+    <button value="replace">Sostituisci il contenuto</button>
+    <button value="append">Aggiungi in fondo</button>
+    <button value="cancel">Annulla</button>
+  </form>
 </dialog>
 <dialog id="settings">
   <h2>Opzioni nota</h2>
@@ -229,18 +251,23 @@ const seed = [
   {id:'projects',parent:null,title:'Progetti',html:'<p>Raccogli qui le note sui tuoi progetti.</p>'},
   {id:'ideas',parent:'projects',title:'Idee',html:'<p>Uno spazio per le idee da riprendere.</p>'}
 ];
-const allowedTags = new Set('P DIV BR B STRONG I EM U S STRIKE UL OL LI H1 H2 H3 H4 H5 H6 PRE CODE BLOCKQUOTE SPAN'.split(' '));
+const allowedTags = new Set('P DIV BR HR B STRONG I EM U S STRIKE UL OL LI H1 H2 H3 H4 H5 H6 PRE CODE BLOCKQUOTE SPAN A'.split(' '));
+// Links keep only an http(s) or mailto address. Every other attribute is dropped.
+const safeHref = value => /^(https?:\/\/|mailto:)/i.test(value?.trim() ?? '') ? value.trim() : null;
 function clean(html) {
   const template = document.createElement('template');
   template.innerHTML = html;
   const output = document.createElement('div');
   function copy(source, target) {
     for (const child of source.childNodes) {
-      if (child.nodeType === Node.TEXT_NODE) target.append(child.textContent);
+      if (child.nodeType === Node.TEXT_NODE) target.append(child.textContent.replace(/\u200b/g, ''));
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
       if (['SCRIPT','STYLE','IFRAME','OBJECT','TEMPLATE'].includes(child.tagName)) continue;
-      if (allowedTags.has(child.tagName)) {
+      if (child.tagName === 'A' && !safeHref(child.getAttribute('href'))) {
+        copy(child, target);
+      } else if (allowedTags.has(child.tagName)) {
         const element = document.createElement(child.tagName);
+        if (child.tagName === 'A') element.setAttribute('href', safeHref(child.getAttribute('href')));
         target.append(element);
         copy(child, element);
       } else {
@@ -659,7 +686,7 @@ function setupNotebookTools(){
   function pick(target=''){
     if(blocked()||!active())return;
     const selection=getSelection();
-    const range=selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+    const range=!markdownMode && selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
       ? selection.getRangeAt(0).cloneRange() : null;
     show(target?'Apri collegamento':'Collega una nota');
     const filter=el('input');
@@ -688,12 +715,7 @@ function setupNotebookTools(){
           if(target){modal.close();reveal(n.id);return}
           if(/[\[\]\r\n]/.test(n.title)){hint.textContent='Rimuovi le parentesi quadre dal titolo prima di collegarlo.';return}
           modal.close();
-          editor.focus();
-          const r=range&&editor.contains(range.commonAncestorContainer)?range:document.createRange();
-          if(r!==range){r.selectNodeContents(editor);r.collapse(false)}
-          const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
-          document.execCommand('insertText',false,'[['+n.title.trim()+']]');
-          capture();
+          insertInNote('[['+n.title.trim()+']]',range);
         });
         if(target&&items.length>1)b.append(el('small',noteBodyText(n).slice(0,72)));
         list.append(b);
@@ -910,11 +932,12 @@ function updateMetadata() {
 function render() {
   const note = active();
   byId('doc').hidden = !note;
-  if (!note) notebookTools.refresh();
+  if (!note) { notebookTools.refresh(); mdSource.value = ''; }
   byId('empty').hidden = !!note;
   if (note) {
     title.value = note.title;
     editor.innerHTML = note.html;
+    if (markdownMode) showMarkdownSource(note);
     updateMetadata();
   }
   renderTree();
@@ -996,7 +1019,7 @@ byId('save-now').onclick = async () => {
 };
 byId('copy-note').onclick = async () => {
   if (!active() || (vault && !vaultKey)) return;
-  const text = editor.innerText;
+  const text = markdownMode ? mdSource.value : editor.innerText;
   if (!text.trim()) return actionFeedback('La nota è vuota.');
   try {
     if(!await desktopRequest('copy',text)) throw Error();
@@ -1022,7 +1045,7 @@ title.oninput = () => {
   updateMetadata();
   save();
 };
-editor.oninput = capture;
+editor.oninput = event => { if (!markdownShortcut(event)) dropShortcutMarker(); capture(); };
 editor.onpaste = event => {
   event.preventDefault();
   document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
@@ -1085,29 +1108,51 @@ function escapeMarkdown(value) {
   return value.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
     .replace(/[\\`*_\[\]~#|]/g, '\\$&').replace(/^(\s*)([-+]|\d+\.)(?=\s)/gm, '$1\\$2');
 }
-function markdownBody(html, depth) {
+// Markdown typed in a note: keep [[links]] and plain symbols readable.
+function escapeNoteMarkdown(value, lineStart) {
+  return value.replace(/[\\`*~]/g, '\\$&').replace(/(^|[^A-Za-z0-9])_|_(?![A-Za-z0-9])/g, m => m.slice(0,-1)+'\\_').replace(/\](?=\()/g, '\\]').replace(/<(?=[A-Za-z\/])/g, '\\<')
+    .replace(/&(?=#?[A-Za-z0-9]+;)/g, '\\&').replace(/\u00a0/g, ' ')
+    // Block markers matter only at the start of a line.
+    .replace(/(^|\n)([ \t]*)([-+>#]|\d+[.)])(?=\s|$)/g, (m, start, space, marker, at) => at === 0 && !lineStart ? m : start+space+'\\'+marker);
+}
+// headingOffset is added to the level of the note's own headings. For editing,
+// the note keeps its own levels and uses single line breaks.
+function markdownBody(html, headingOffset, forEditing = false) {
   const source = document.createElement('template');
   source.innerHTML = html;
   function convert(node) {
-    if (node.nodeType === Node.TEXT_NODE) return escapeMarkdown(node.textContent);
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (!forEditing) return escapeMarkdown(node.textContent);
+      const previous = node.previousSibling;
+      return escapeNoteMarkdown(node.textContent, previous ? previous.nodeName === 'BR' : /^(P|DIV|LI|BLOCKQUOTE|#document-fragment)$/.test(node.parentNode.nodeName));
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return '';
     const tag = node.nodeName;
-    if (tag === 'BR') return '  \n';
+    if (tag === 'BR') return forEditing ? '\n' : '  \n';
+    if (tag === 'HR') return '\n\n---\n\n';
     if (tag === 'PRE' || tag === 'CODE') {
       const code = node.textContent;
       const runs = code.match(/`+/g) || [];
       const length = runs.reduce((n,run) => Math.max(n,run.length+1), tag === 'PRE' ? 3 : 1);
       const fence = '`'.repeat(length);
-      return tag === 'PRE' ? '\n\n'+fence+'\n'+code+'\n'+fence+'\n\n' : fence+' '+code+' '+fence;
+      const pad = !forEditing || /^`|`$|^ .* $/.test(code) ? ' ' : '';
+      return tag === 'PRE' ? '\n\n'+fence+'\n'+code+'\n'+fence+'\n\n' : fence+pad+code+pad+fence;
     }
     if (tag === 'UL' || tag === 'OL') {
       return '\n\n' + Array.from(node.children).map((child,i) => {
         const prefix = tag === 'OL' ? (i+1)+'. ' : '- ';
-        return prefix + convert(child).trim().replace(/\n/g, '\n'+' '.repeat(prefix.length));
+        const item = convert(child).trim();
+        const compact = item.includes('```') ? item : item.replace(/\n{2,}/g, '\n');
+        return prefix + compact.replace(/\n/g, '\n'+' '.repeat(prefix.length));
       }).join('\n') + '\n\n';
     }
     const body = Array.from(node.childNodes, convert).join('');
-    if (/^H[1-6]$/.test(tag)) return '\n\n'+'#'.repeat(Math.min(6,depth+2+Number(tag[1])))+' '+body+'\n\n';
-    if (tag === 'P' || tag === 'DIV') return '\n\n'+body+'\n\n';
+    if (/^H[1-6]$/.test(tag)) return '\n\n'+'#'.repeat(Math.min(6,headingOffset+Number(tag[1])))+' '+body.replace(/\s*\n\s*/g,' ')+'\n\n';
+    if (tag === 'P' || tag === 'DIV') return body.trim() ? '\n\n'+body+'\n\n' : '\n\n';
+    if (tag === 'A') {
+      const href = safeHref(node.getAttribute('href'));
+      return href ? '['+body+']('+href.replace(/[()\s]/g, c => encodeURIComponent(c))+')' : body;
+    }
     if (tag === 'BLOCKQUOTE') return '\n\n'+body.trim().split('\n').map(line => '> '+line).join('\n')+'\n\n';
     if (tag === 'STRONG' || tag === 'B') return '**'+body+'**';
     if (tag === 'I' || tag === 'EM') return '*'+body+'*';
@@ -1115,7 +1160,7 @@ function markdownBody(html, depth) {
     if (tag === 'U') return '<u>'+body+'</u>';
     return body;
   }
-  return convert(source.content).trim();
+  return convert(source.content).replace(/\n{3,}/g, '\n\n').trim();
 }
 async function exportMarkdown() {
   if (vault && !vaultKey) return;
@@ -1127,7 +1172,7 @@ async function exportMarkdown() {
     const {note,depth} = stack.pop();
     const heading = '#'.repeat(Math.min(6,depth+2))+' '+escapeMarkdown(name(note));
     const path = depth ? 'Percorso: '+escapeMarkdown(pathTo(note,index)) : '';
-    sections.push([heading,path,markdownBody(note.html,depth)].filter(Boolean).join('\n\n'));
+    sections.push([heading,path,markdownBody(note.html,depth+2)].filter(Boolean).join('\n\n'));
     for (const child of (children.get(note.id) || []).slice().reverse()) stack.push({note:child,depth:depth+1});
   }
   downloadFile(sections.join('\n\n')+'\n','text/markdown;charset=utf-8','.md');
@@ -1227,6 +1272,406 @@ byId('import-opml').onclick = async () => {
 };
 byId('opml').onclick = exportOpml;
 byId('markdown').onclick = exportMarkdown;
+// Markdown → HTML for note bodies. The result is built with DOM nodes (text is
+// never parsed as HTML) and then passed through clean(), so only allowed tags survive.
+function markdownToHtml(source) {
+  const lines = String(source).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+  const root = document.createElement('div');
+  const isBlank = line => !line.trim();
+  const indentOf = line => line.match(/^ */)[0].length;
+  const fence = /^ {0,3}(`{3,}|~{3,})\s*([^`]*)$/;
+  const heading = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+  const rule = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+  const quote = /^ {0,3}> ?/;
+  const item = /^( *)([-*+]|\d{1,9}[.)])( +|$)(.*)$/;
+  const tableRule = /^ *\|? *:?-+:? *(\| *:?-+:? *)*\|? *$/;
+  const entities = {lt:'<', gt:'>', amp:'&', quot:'"', apos:"'", nbsp:'\u00a0'};
+  function safeUrl(url) {
+    const value = url.trim().replace(/^<|>$/g, '');
+    return /^(https?:\/\/|mailto:)/i.test(value) ? value : null;
+  }
+  function inline(text, target) {
+    let buffer = '';
+    const flush = () => { if (buffer) { target.append(buffer); buffer = ''; } };
+    const wrap = (tag, inner) => { flush(); const element = document.createElement(tag); inline(inner, element); target.append(element); };
+    const link = (label, url) => {
+      const href = safeUrl(url);
+      if (!href) return wrap('span', label);
+      flush();
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      inline(label || href, anchor);
+      target.append(anchor);
+    };
+    let i = 0;
+    while (i < text.length) {
+      const rest = text.slice(i);
+      const c = text[i];
+      let m;
+      if (c === '\\' && /^[!-\/:-@\[-`{-~]/.test(text[i+1] || '')) { buffer += text[i+1]; i += 2; continue; }
+      if (c === '\\' && text[i+1] === '\n') { flush(); target.append(document.createElement('br')); i += 2; continue; }
+      if (c === '\n') { buffer = buffer.replace(/ +$/, ''); flush(); target.append(document.createElement('br')); i++; continue; }
+      if (c === '`' && (m = rest.match(/^(`+)([\s\S]*?[^`])\1(?!`)/))) {
+        flush();
+        const code = document.createElement('code');
+        code.textContent = /^ .* $/.test(m[2]) && m[2].trim() ? m[2].slice(1, -1) : m[2];
+        target.append(code);
+        i += m[0].length; continue;
+      }
+      if (c === '&' && (m = rest.match(/^&(#\d{1,7}|#x[0-9a-f]{1,6}|[a-z]+);/i))) {
+        const name = m[1].toLowerCase();
+        const point = name[0] === '#' ? parseInt(name[1] === 'x' ? name.slice(2) : name.slice(1), name[1] === 'x' ? 16 : 10) : null;
+        const value = point !== null ? (point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : null) : entities[name];
+        if (value != null) { buffer += value; i += m[0].length; continue; }
+      }
+      if (c === '<') {
+        if ((m = rest.match(/^<u>([\s\S]+?)<\/u>/i))) { wrap('u', m[1]); i += m[0].length; continue; }
+        if ((m = rest.match(/^<((?:https?:\/\/|mailto:)[^\s<>]+)>/i))) { link(m[1], m[1]); i += m[0].length; continue; }
+        if ((m = rest.match(/^<br\s*\/?>/i))) { flush(); target.append(document.createElement('br')); i += m[0].length; continue; }
+      }
+      if (c === '[' && text[i+1] === '[' && (m = rest.match(/^\[\[[^\[\]\n]+\]\]/))) { buffer += m[0]; i += m[0].length; continue; }
+      if ((c === '[' || (c === '!' && text[i+1] === '[')) &&
+          (m = rest.match(/^!?\[((?:\\.|[^\]\\])*)\]\(\s*(<[^>]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/))) {
+        link(m[1] || (c === '!' ? '' : m[2]), m[2]);
+        i += m[0].length; continue;
+      }
+      if (/[A-Za-z0-9]/.test(text[i-1] || '') === false && (m = rest.match(/^https?:\/\/[^\s<>]*[^\s<>.,;:!?)"'\]]/))) {
+        link(m[0], m[0]); i += m[0].length; continue;
+      }
+      if ((c === '*' || c === '_' || c === '~') && !/\s/.test(text[i+1] || ' ')) {
+        const double = text[i+1] === c;
+        if (c === '_' && /[A-Za-z0-9]/.test(text[i-1] || '')) { buffer += c; i++; continue; }
+        const marker = double ? c + c : c;
+        if (c === '~' && !double) { buffer += c; i++; continue; }
+        const start = i + marker.length;
+        let end = -1;
+        for (let j = start + 1; j <= text.length - marker.length; j++) {
+          if (text[j-1] === '\\') continue;
+          if (text.startsWith(marker, j) && !/\s/.test(text[j-1]) &&
+              (double || text[j+1] !== c) && (c !== '_' || !/[A-Za-z0-9]/.test(text[j+marker.length] || ''))) {
+            if (!double && text[j-1] === c) continue;
+            end = j; break;
+          }
+        }
+        if (end > start - 1 && end >= start) {
+          wrap(c === '~' ? 's' : double ? 'strong' : 'em', text.slice(start, end));
+          i = end + marker.length; continue;
+        }
+        buffer += marker; i += marker.length; continue;
+      }
+      buffer += c; i++;
+    }
+    flush();
+  }
+  function startsBlock(line) {
+    return fence.test(line) || heading.test(line) || rule.test(line) || quote.test(line) ||
+      ((m => m && (!/\d/.test(m[2]) || /^1[.)]$/.test(m[2])) && m[4].trim())(line.match(item)));
+  }
+  function blocks(list, target) {
+    let i = 0;
+    while (i < list.length) {
+      const line = list[i];
+      let m;
+      if (isBlank(line)) { i++; continue; }
+      if ((m = line.match(fence))) {
+        const close = new RegExp('^ {0,3}' + m[1][0] + '{' + m[1].length + ',}\\s*$');
+        const body = [];
+        i++;
+        while (i < list.length && !close.test(list[i])) body.push(list[i++]);
+        i++;
+        const pre = document.createElement('pre');
+        pre.textContent = body.join('\n');
+        target.append(pre);
+        continue;
+      }
+      if (rule.test(line)) { target.append(document.createElement('hr')); i++; continue; }
+      if ((m = line.match(heading))) {
+        const h = document.createElement('h' + m[1].length);
+        inline((m[2] || '').trim(), h);
+        target.append(h); i++; continue;
+      }
+      if (quote.test(line)) {
+        const body = [];
+        while (i < list.length && !isBlank(list[i]) && (quote.test(list[i]) || !startsBlock(list[i]))) body.push(list[i++].replace(quote, ''));
+        const q = document.createElement('blockquote');
+        blocks(body, q);
+        target.append(q); continue;
+      }
+      if (line.includes('|') && i + 1 < list.length && tableRule.test(list[i+1]) && list[i+1].includes('-')) {
+        const body = [];
+        while (i < list.length && list[i].includes('|') && !isBlank(list[i])) body.push(list[i++].trim());
+        const pre = document.createElement('pre');
+        pre.textContent = body.join('\n');
+        target.append(pre); continue;
+      }
+      if ((m = line.match(item)) && m[4].trim() !== '' || (m && i + 1 < list.length && indentOf(list[i+1]) > m[1].length && !isBlank(list[i+1]))) {
+        const base = m[1].length;
+        const ordered = /\d/.test(m[2]);
+        const listElement = document.createElement(ordered ? 'ol' : 'ul');
+        let tight = true;
+        while (i < list.length) {
+          const head = list[i].match(item);
+          if (!head || /\d/.test(head[2]) !== ordered || head[1].length < base || head[1].length > base + 3) break;
+          const content = head[1].length + head[2].length + Math.min(head[3].length || 1, 4);
+          const body = [head[4]];
+          i++;
+          let sawBlank = false;
+          while (i < list.length) {
+            const next = list[i];
+            if (isBlank(next)) {
+              let k = i;
+              while (k < list.length && isBlank(list[k])) k++;
+              if (k < list.length && indentOf(list[k]) >= content) { body.push(''); sawBlank = true; i++; continue; }
+              break;
+            }
+            if (indentOf(next) >= Math.min(content, base + 2)) { body.push(next.slice(Math.min(indentOf(next), content))); i++; continue; }
+            if (!sawBlank && !startsBlock(next) && !next.match(item)) { body.push(next.trim()); i++; continue; }
+            break;
+          }
+          let k = i;
+          while (k < list.length && isBlank(list[k])) k++;
+          const following = list[k]?.match(item);
+          if (k > i && following && following[1].length === base && /\d/.test(following[2]) === ordered) { tight = false; i = k; }
+          if (sawBlank) tight = false;
+          const li = document.createElement('li');
+          const task = body[0].match(/^\[([ xX])\]\s+/);
+          if (task) body[0] = (task[1] === ' ' ? '☐ ' : '☑ ') + body[0].slice(task[0].length);
+          blocks(body, li);
+          listElement.append(li);
+        }
+        if (tight) {
+          for (const li of listElement.children) {
+            for (const p of [...li.children].filter(child => child.tagName === 'P')) {
+              if (p.previousSibling) p.before(document.createElement('br'));
+              p.replaceWith(...p.childNodes);
+            }
+          }
+        }
+        target.append(listElement);
+        continue;
+      }
+      const body = [line.trim()];
+      i++;
+      let level = 0;
+      while (i < list.length && !isBlank(list[i])) {
+        if (/^ {0,3}=+\s*$/.test(list[i])) { level = 1; i++; break; }
+        if (/^ {0,3}-+\s*$/.test(list[i])) { level = 2; i++; break; }
+        if (startsBlock(list[i])) break;
+        body.push(list[i++].replace(/^ +/, ''));
+      }
+      const p = document.createElement(level ? 'h' + level : 'p');
+      inline(level ? body.join(' ') : body.join('\n'), p);
+      target.append(p);
+    }
+  }
+  blocks(lines, root);
+  return clean(root.innerHTML);
+}
+// --- Markdown in notes ------------------------------------------------------
+const mdSource = byId('md-source');
+const mdToggle = byId('md-toggle');
+const toolbar = mdToggle.parentElement;
+function storedFlag(name) { try { return localStorage.getItem(name) === '1'; } catch { return false; } }
+function storeFlag(name, on) { try { localStorage.setItem(name, on ? '1' : '0'); } catch {} }
+// The Markdown view is a display preference: it is kept outside the notebook data.
+let markdownMode = storedFlag('appotree-markdown-view');
+function showMarkdownSource(note) {
+  mdSource.value = note ? markdownBody(note.html, 0, true) : '';
+}
+function setMarkdownMode(on) {
+  markdownMode = on;
+  storeFlag('appotree-markdown-view', on);
+  mdToggle.setAttribute('aria-pressed', String(on));
+  toolbar.classList.toggle('markdown-mode', on);
+  editor.hidden = on;
+  mdSource.hidden = !on;
+  if (on) showMarkdownSource(active());
+}
+mdToggle.onmousedown = event => event.preventDefault();
+mdToggle.onclick = () => {
+  setMarkdownMode(!markdownMode);
+  (markdownMode ? mdSource : editor).focus();
+};
+mdSource.oninput = () => {
+  const note = active();
+  if (!note) return;
+  note.html = markdownToHtml(mdSource.value);
+  editor.innerHTML = note.html;
+  updateMetadata();
+  if (search.value) renderTree();
+  save();
+};
+mdSource.onkeydown = event => {
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  mdSource.setRangeText('    ', mdSource.selectionStart, mdSource.selectionEnd, 'end');
+  mdSource.dispatchEvent(new Event('input'));
+};
+// Insert text at the caret of whichever editor is visible.
+function insertInNote(text, range) {
+  if (markdownMode) {
+    mdSource.focus();
+    mdSource.setRangeText(text, mdSource.selectionStart, mdSource.selectionEnd, 'end');
+    mdSource.dispatchEvent(new Event('input'));
+    return;
+  }
+  editor.focus();
+  const r = range && editor.contains(range.commonAncestorContainer) ? range : document.createRange();
+  if (r !== range) { r.selectNodeContents(editor); r.collapse(false); }
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(r);
+  document.execCommand('insertText', false, text);
+  capture();
+}
+// Markdown shortcuts while typing in the rich editor: "# ", "- ", "1. ", "> ",
+// "``` " at the start of a line, and **bold**, *italic*, `code`, ~~strike~~.
+const blockShortcuts = [
+  [/^#$/, 'formatBlock', 'h1'], [/^##$/, 'formatBlock', 'h2'], [/^###$/, 'formatBlock', 'h3'],
+  [/^[-*+]$/, 'insertUnorderedList'], [/^1[.)]$/, 'insertOrderedList'],
+  [/^>$/, 'formatBlock', 'blockquote'], [/^```$/, 'formatBlock', 'pre']
+];
+const inlineShortcuts = [
+  [/(^|[^*\\])\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/, 'strong'],
+  [/(^|[^*\\])\*([^*\s](?:[^*]*[^*\s])?)\*$/, 'em'],
+  [/(^|[^_\w\\])_([^_\s](?:[^_]*[^_\s])?)_$/, 'em'],
+  [/(^|[^`\\])`([^`]+)`$/, 'code'],
+  [/(^|[^~\\])~~([^~\s](?:[^~]*[^~\s])?)~~$/, 's']
+];
+function markdownShortcut(event) {
+  if (event.inputType !== 'insertText' || !event.data) return false;
+  const selection = getSelection();
+  if (!selection.isCollapsed || !selection.rangeCount) return false;
+  const node = selection.anchorNode, offset = selection.anchorOffset;
+  if (node?.nodeType !== Node.TEXT_NODE || !editor.contains(node) || node.parentElement.closest('pre,code')) return false;
+  if (event.data === ' ') {
+    let block = node.parentElement;
+    while (block !== editor && !/^(P|DIV|H[1-6]|LI|BLOCKQUOTE)$/.test(block.tagName)) block = block.parentElement;
+    if (block.tagName === 'LI') return false;
+    const before = document.createRange();
+    before.setStart(block, 0);
+    before.setEnd(node, offset);
+    const typed = before.toString().replace(/\u00a0/g, ' ');
+    if (!typed.endsWith(' ')) return false;
+    const shortcut = blockShortcuts.find(([pattern]) => pattern.test(typed.slice(0, -1)));
+    if (!shortcut) return false;
+    selection.removeAllRanges();
+    selection.addRange(before);
+    document.execCommand('delete');
+    document.execCommand(shortcut[1], false, shortcut[2]);
+    return true;
+  }
+  const text = node.data.slice(0, offset);
+  for (const [pattern, tag] of inlineShortcuts) {
+    const found = text.match(pattern);
+    if (!found) continue;
+    const start = found.index + found[1].length;
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, offset);
+    range.deleteContents();
+    const element = document.createElement(tag);
+    element.textContent = found[2];
+    range.insertNode(element);
+    // Continue typing after the formatted text, outside of it.
+    const after = document.createTextNode('\u200b');
+    element.after(after);
+    selection.collapse(after, 1);
+    return true;
+  }
+  return false;
+}
+// Remove the zero-width marker left by an inline shortcut once text follows it.
+function dropShortcutMarker() {
+  const selection = getSelection();
+  const node = selection.anchorNode;
+  if (node?.nodeType !== Node.TEXT_NODE || !editor.contains(node) || node.data.length < 2 || !node.data.includes('​')) return;
+  const offset = selection.anchorOffset;
+  const removed = node.data.slice(0, offset).split('​').length - 1;
+  node.data = node.data.replace(/​/g, '');
+  selection.collapse(node, offset - removed);
+}
+// Ctrl/Cmd + click opens a link written in the note.
+editor.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (!link || !(event.ctrlKey || event.metaKey) || !safeHref(link.getAttribute('href'))) return;
+  event.preventDefault();
+  window.open(link.getAttribute('href'), '_blank', 'noopener');
+});
+// --- Import a .md file into the open note -----------------------------------
+const mdImportDialog = byId('md-import');
+function chooseMarkdownFile() {
+  if (typeof desktopRequest === 'function') {
+    return desktopRequest('importMarkdown').then(text => typeof text === 'string' ? {name:'', text} : null);
+  }
+  const input = byId('md-file');
+  return new Promise(resolve => {
+    input.value = '';
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = '';
+      resolve(file ? {name:file.name, text:await file.text()} : null);
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+function askImportMode(note) {
+  return new Promise(resolve => {
+    byId('md-import-text').textContent = '«' + name(note) + '» contiene già del testo. Vuoi sostituirlo con il file o aggiungere il file in fondo?';
+    mdImportDialog.returnValue = 'cancel';
+    mdImportDialog.onclose = () => resolve(mdImportDialog.returnValue || 'cancel');
+    mdImportDialog.showModal();
+  });
+}
+async function importMarkdownIntoNote(file) {
+  const note = active();
+  if (!note || !file || working || (vault && !vaultKey)) return;
+  if (file.text.length > 2000000) { await alert('Il file è troppo grande per una singola nota (massimo 2 MB).'); return; }
+  const template = document.createElement('template');
+  template.innerHTML = markdownToHtml(file.text);
+  // A leading "# Titolo" names an untitled note instead of repeating it in the text.
+  const first = template.content.firstElementChild;
+  let heading = '';
+  if (first?.tagName === 'H1') { heading = first.textContent.trim(); }
+  const untitled = !note.title.trim();
+  if (heading && untitled) first.remove();
+  const html = clean(template.innerHTML);
+  const hasText = noteBodyText(note).trim() !== '';
+  const mode = hasText ? await askImportMode(note) : 'replace';
+  if (mode === 'cancel' || active() !== note) return;
+  note.html = mode === 'append' ? clean(note.html + (note.html.trim() ? '<hr>' : '') + html) : html;
+  if (untitled) note.title = (heading || file.name.replace(/\.(md|markdown|mdown|mkd|txt)$/i, '')).slice(0, title.maxLength);
+  render();
+  save();
+  actionFeedback(mode === 'append' ? 'Markdown aggiunto alla nota' : 'Markdown importato nella nota');
+}
+byId('import-md').onclick = async () => {
+  if (!active() || working || (vault && !vaultKey) || document.querySelector('dialog[open]')) return;
+  try {
+    await importMarkdownIntoNote(await chooseMarkdownFile());
+  } catch (error) {
+    await alert('Impossibile leggere il file Markdown. ' + (error?.message || ''));
+  }
+};
+const markdownFile = file => file && /\.(md|markdown|mdown|mkd|txt)$/i.test(file.name);
+for (const area of [editor, mdSource]) {
+  area.ondragover = event => {
+    if (![...event.dataTransfer.types].includes('Files')) return event.preventDefault();
+    event.preventDefault();
+    area.classList.add('drop-target');
+  };
+  area.ondragleave = () => area.classList.remove('drop-target');
+  area.ondrop = async event => {
+    event.preventDefault();
+    area.classList.remove('drop-target');
+    const file = event.dataTransfer.files?.[0];
+    if (!markdownFile(file)) return;
+    try { await importMarkdownIntoNote({name:file.name, text:await file.text()}); }
+    catch (error) { await alert('Impossibile leggere il file Markdown. ' + (error?.message || '')); }
+  };
+}
+setMarkdownMode(markdownMode);
 byId('backup').onclick = async () => {
   try {
     const data = JSON.stringify(snapshot(),null,2);
@@ -1285,6 +1730,7 @@ const shortcuts = [
   {key:'j', shift:true, label:'Nuova sottonota', action:() => { if (active()) create(current); }},
   {key:'f', label:'Cerca nel quaderno', action:() => { search.focus(); search.select(); }},
   {key:'s', label:'Salva', action:() => byId('save-now').click()},
+  {key:'m', shift:true, label:'Scrivi in Markdown', action:() => mdToggle.click()},
   {key:'k', shift:true, label:'Blocca il quaderno protetto', action:lockWorkspace}
 ];
 const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';

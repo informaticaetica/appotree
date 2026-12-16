@@ -89,10 +89,12 @@ struct Notebook {
             case "save" where ready:
                 try book.save(text)
                 replyHandler(true,nil)
-            case "import", "importOpml":
+            case "import", "importOpml", "importMarkdown":
                 let panel=NSOpenPanel()
                 if action == "importOpml" {
                     panel.allowedContentTypes = [UTType(filenameExtension: "opml"), .xml].compactMap { $0 }
+                } else if action == "importMarkdown" {
+                    panel.allowedContentTypes = [UTType(filenameExtension: "md"), UTType(filenameExtension: "markdown"), .plainText].compactMap { $0 }
                 } else {
                     panel.allowedContentTypes = [.json]
                 }

@@ -125,6 +125,9 @@ sealed class NotebookWindow : Form
             case "importOpml":
                 using(var outline=new OpenFileDialog{Filter="Outline OPML|*.opml;*.xml",CheckFileExists=true})
                     return outline.ShowDialog(this)==DialogResult.OK?File.ReadAllText(outline.FileName,new System.Text.UTF8Encoding(false,true)):false;
+            case "importMarkdown":
+                using(var markdown=new OpenFileDialog{Filter="Markdown|*.md;*.markdown;*.txt",CheckFileExists=true})
+                    return markdown.ShowDialog(this)==DialogResult.OK?File.ReadAllText(markdown.FileName,new System.Text.UTF8Encoding(false,true)):false;
             case "import":
                 using(var open=new OpenFileDialog{Filter="Backup JSON|*.json",CheckFileExists=true})
                     return open.ShowDialog(this)==DialogResult.OK?Validate(File.ReadAllText(open.FileName)):false;
