@@ -102,6 +102,13 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #save-now{background:var(--accent);color:white;border-color:var(--night);padding-inline:16px}
 #action-result{color:#173b56;font-size:.85rem}
 #action-result:empty{display:none}
+#backup-reminder{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:7px 14px;background:#fff3d1;color:#4a3500;border-bottom:1px solid #e8c27c;font-size:.92rem}
+#backup-reminder[hidden]{display:none}
+#backup-reminder span{flex:1;min-width:12em}
+#backup-reminder button{min-height:34px}
+#backup-reminder #reminder-send{background:var(--night);color:#ffe2a4;border-color:var(--night);font-weight:700}
+#backup-age{font-size:.77rem;border-radius:12px;padding:2px 9px;background:#2a4378;color:#ffe2a4}
+#backup-age[data-tone="late"]{background:#e8b44d;color:var(--night)}
 #storage-state{font-size:.77rem;letter-spacing:0;border-radius:12px;padding:2px 9px;background:#d7eaf3;color:#173b56}
 #storage-state[data-tone="online"]{background:#cbf5df;color:#104631}
 #storage-state[data-tone="pending"]{background:#fff0c1;color:#604300}
@@ -213,7 +220,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.1</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.1</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong> <span id="backup-age" title="Ultimo backup">Backup: mai</span></small></div>
   <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
   <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button>
   <div class="menubar" role="group" aria-label="File">
@@ -231,6 +238,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <input id="file" type="file" accept=".json,.txt,.appo,application/json,text/plain" hidden>
   </div>
 </header>
+<div id="backup-reminder" role="status" hidden><span id="reminder-text"></span><button id="reminder-send">Invia backup ora</button><button id="reminder-later">Più tardi</button></div>
 <div class="layout">
   <aside aria-label="Navigazione appunti">
     <div class="navhead"><strong>Albero delle note</strong><button id="new">+ Cartella</button></div>
@@ -1151,6 +1159,7 @@ function updateMetadata() {
   byId('words').textContent = words + (words === 1 ? ' parola' : ' parole');
 }
 function render() {
+  updateBackupReminder();
   const note = active();
   byId('doc').hidden = !note;
   if (!note) { notebookTools.refresh(); mdSource.value = ''; document.body.classList.remove('phone-note'); }
@@ -2106,6 +2115,7 @@ async function uploadToGithub() {
   const config = githubConfig();
   config.last = Date.now();
   storeGithubConfig(config);
+  markBackup();
   return 'Backup cifrato salvato su GitHub alle ' + githubClock.format(new Date()) + '.';
 }
 function scheduleGithubBackup() {
@@ -2435,6 +2445,7 @@ async function uploadToDrive(interactive = true) {
   try {
     for (const old of (await driveFiles(folder, interactive)).slice(driveKeep)) await driveRequest('files/' + old.id, {method:'DELETE', interactive});
   } catch {}
+  markBackup();
   return 'Backup cifrato salvato su Google Drive alle ' + githubClock.format(new Date()) + '.';
 }
 function scheduleDriveBackup() {
@@ -2525,6 +2536,34 @@ byId('drive-restore').onclick = () => driveTask(async () => {
   return '';
 });
 setMarkdownMode(markdownMode);
+// Backup reminder: remembers when the last backup left the app and, after 3 days, asks to send one.
+var backupDays = 3; // var: render() may run before this line and checks it.
+function readTime(name) { try { return Number(localStorage.getItem(name)) || 0; } catch { return 0; } }
+function writeTime(name, value) { try { localStorage.setItem(name, String(value)); } catch {} }
+if (!readTime('appotree-first-use')) writeTime('appotree-first-use', Date.now());
+function markBackup() { writeTime('appotree-last-backup', Date.now()); updateBackupReminder(); }
+function daysSince(time) {
+  const start = new Date(time), today = new Date();
+  start.setHours(0, 0, 0, 0); today.setHours(0, 0, 0, 0);
+  return Math.round((today - start) / 864e5);
+}
+function updateBackupReminder() {
+  if (!backupDays) return;
+  const last = readTime('appotree-last-backup'), age = byId('backup-age'), bar = byId('backup-reminder');
+  const days = last ? daysSince(last) : null;
+  age.textContent = 'Backup: ' + (days === null ? 'mai' : days === 0 ? 'oggi' : days === 1 ? 'ieri' : days + ' giorni fa');
+  const since = last || readTime('appotree-first-use');
+  const late = Date.now() - since >= backupDays * 864e5 && Date.now() >= readTime('appotree-backup-snooze');
+  age.dataset.tone = late ? 'late' : '';
+  bar.hidden = !late || !notes.length || !vaultKey;
+  if (!bar.hidden) byId('reminder-text').textContent = last
+    ? 'L’ultimo backup è di ' + days + ' giorni fa. Invialo per email per non perdere le note.'
+    : 'Non hai ancora fatto un backup. Invialo per email per non perdere le note.';
+}
+byId('reminder-send').onclick = () => byId('share-backup').click();
+byId('reminder-later').onclick = () => { writeTime('appotree-backup-snooze', Date.now() + 864e5); updateBackupReminder(); };
+setInterval(updateBackupReminder, 10 * 60 * 1000);
+updateBackupReminder();
 // Name: first branch of the tree + version (local date and time), e.g. «Progetti_2026-12-16_17-34.appo».
 function backupName() {
   const first = notes.find(note => note.parent === null);
@@ -2541,6 +2580,7 @@ byId('backup').onclick = async () => {
   try {
     const {name, text} = await backupFile();
     downloadFile(text, 'application/octet-stream', '', name + '.appo');
+    markBackup();
   } catch (error) {
     alert(error.message || 'Impossibile esportare il backup.');
   }
@@ -2559,11 +2599,13 @@ byId('share-backup').onclick = async () => {
   if (file) {
     try {
       await navigator.share({files:[file], title:subject, text:body});
+      markBackup();
       status.textContent = 'Backup ' + name + ' pronto per l’invio.';
       return;
     } catch (error) { if (error.name === 'AbortError') return; }
   }
   downloadFile(text, 'application/octet-stream', '', name + '.appo');
+  markBackup();
   let address = localStorage.getItem('appotree-backup-mail') || '';
   if (!address) {
     address = (prompt('A quale indirizzo email vuoi inviare i backup?', '') || '').trim();
