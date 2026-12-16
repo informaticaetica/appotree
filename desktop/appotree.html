@@ -1,35 +1,50 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-<meta name="application-version" content="1.2.0">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="application-version" content="1.3.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>appotree · Appunti · v1.2.0</title>
+<title>Appotree · v1.3.0</title>
 <style>
-:root{color-scheme:light;--ink:#202832;--dim:#516171;--line:#abb8c6;--chrome:#e7edf3;--paper:#fff;--accent:#20547b;--active:#d9ecf9;--gold:#edc16b}
+:root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:var(--chrome);min-height:100dvh;height:100dvh;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:3px;background:linear-gradient(#fff,#e7eef5);padding:.25rem .55rem;box-shadow:inset 0 1px #fff;font-size:.875rem}
-button:hover{background:#dcebf6;border-color:#789bb6}
-button:active{background:#c9e0f0}
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;background:#fff;padding:.25rem .6rem;font-size:.875rem}
+button:hover{background:var(--active);border-color:#8fa1c6}
+button:active{background:#d3dcf1}
 :focus-visible{outline:2px solid #337db4;outline-offset:2px}
-.top{background:linear-gradient(100deg,#173b56,#245773);color:#fff;border-bottom:1px solid #143349}
-.brand{font-size:.875rem;font-weight:650;letter-spacing:.025em;display:flex;align-items:center;gap:8px;padding:8px 13px}
-.brand span{display:grid;place-items:center;width:22px;height:22px;background:#d7eaf3;border:1px solid #9ec7dc;border-radius:4px;color:#245773;font-weight:850}
-.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 11px;background:var(--chrome);color:var(--ink);border-top:1px solid #7794aa}
-.menu-label{font-size:.875rem;font-weight:650;color:var(--dim);margin-right:3px}
+.top{background:linear-gradient(116deg,#040f29,#0a285d 65%,#051535);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:6px 12px}
+.brand{font-size:1.05rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:10px;padding:2px 0}
+.brand img{width:34px;height:34px;border-radius:8px;border:1px solid #c9a35a;background:var(--night);object-fit:cover}
+.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.current-name{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}
+.current-name span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#c8d3ea}
+.current-name strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.15rem;color:#ffe2a4}
+#focus-toggle{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:.3rem .8rem;font-weight:700}
+#focus-toggle:hover{background:#ffffff26}
+#focus-toggle:disabled{opacity:.45;cursor:default}
+.menubar>button,.more>summary{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;box-shadow:none;padding:.3rem .7rem;font-size:.875rem}
+.menubar>button:hover,.more>summary:hover{background:#ffffff26}
+#share-backup{background:linear-gradient(112deg,#deb272,#ffe2a4 48%,#edbe7c);color:var(--night);border-color:#e8c27c;font-weight:700}
+.more{position:relative}
+.more>summary{list-style:none;cursor:pointer}
+.more>summary::-webkit-details-marker{display:none}
+.more>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:2px;min-width:220px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #07194033}
+.more>div button{border:0;background:none;box-shadow:none;text-align:left;padding:.45rem .6rem;border-radius:6px;color:var(--ink)}
+.more>div button:hover{background:var(--active)}
+.menu-label{display:none}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .layout{display:grid;grid-template-columns:clamp(110px,var(--sidebar,24%),58%) 8px minmax(0,1fr);gap:0;padding:5px;flex:1 1 0;min-height:0}
-aside,main{min-width:0;min-height:0;border:1px solid var(--line);background:var(--paper)}
+aside,main{min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
 aside{display:flex;flex-direction:column}
-.navhead,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:linear-gradient(#f4f7fa,#e1eaf2);border-bottom:1px solid var(--line)}
+.navhead,.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;background:#f6f8fc;border-bottom:1px solid var(--line)}
 .navhead strong{font-size:.875rem}
 .search{width:calc(100% - 18px);margin:9px;padding:.32rem .5rem;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:.875rem}
 .excerpt{display:block;color:var(--dim);font-size:.82rem;white-space:normal;overflow-wrap:anywhere}.excerpt mark{background:#ffdf87;color:#202832}
 .rename-node{flex:1;min-width:0;width:100%;font-size:1rem;padding:.13rem .28rem;border:1px solid var(--accent);border-radius:2px}
-.tree-help{padding:8px;color:var(--dim);background:var(--chrome);font-size:.8125rem;line-height:1.75}
+.tree-help{display:none}
 #tree{overflow:auto;padding:2px 6px 8px;flex:1}
 .row{display:flex;align-items:center;margin-left:var(--indent);border:1px solid transparent;min-width:0;margin-bottom:1px}
 .row:hover{background:#f0f7fc}
@@ -46,7 +61,7 @@ main{overflow:hidden}
 .meta{color:var(--dim);font-size:.875rem}
 .crumb{overflow-wrap:anywhere;flex:1}
 .title{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:.5rem .85rem;font-weight:650;font-size:1.2rem;background:#fff}
-.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f1f5f8;padding:.35rem .55rem}
+.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f6f8fc;padding:.35rem .55rem}
 .toolbar button{padding:.18rem .45rem}
 .toolbar button:nth-child(4),.toolbar button:nth-child(6){margin-left:5px}
 .editor{flex:1;min-height:120px;overflow:auto;padding:13px clamp(14px,2.4vw,36px);overflow-wrap:anywhere;line-height:1.65}
@@ -56,14 +71,14 @@ pre{background:#f1f5f8;border:1px solid var(--line);padding:10px;overflow:auto;w
 .footer{border-top:1px solid var(--line);padding:4px 9px;background:var(--chrome);color:var(--dim);font-size:.8125rem;display:flex;justify-content:space-between;gap:12px}
 #empty{padding:18px;align-items:flex-start}
 .muted{color:var(--dim);margin:6px}
-dialog{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
+dialog{border:1px solid var(--line);border-top:5px solid var(--night);border-radius:12px;width:min(460px,calc(100% - 32px));padding:20px;color:var(--ink)}
 #archives{width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto}
 #archives p{font-size:.875rem;line-height:1.45}
 #archive-preview{max-height:21dvh;overflow-wrap:anywhere}
 #archive-status{color:#864000;font-weight:600}
 #archive-now{background:#20547b;color:white}
 #archives button{min-height:40px}
-dialog::backdrop{background:#173b5666}
+dialog::backdrop{background:#07194080}
 dialog h2{margin-top:0;font-size:1.25rem}
 select{max-width:100%;width:100%;padding:6px;margin:6px 0 16px;border:1px solid var(--line);background:white}
 #password-form input{display:block;width:100%;margin:4px 0 12px;padding:6px;border:1px solid var(--line);border-radius:2px}
@@ -77,12 +92,13 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 .row{min-width:100px}
 .row .toggle{border:1px solid #8da1af;flex:0 0 17px;padding:0;margin-inline:3.5px;background:#f6fafc}
 .brand{flex-wrap:wrap;row-gap:4px}
-.brand small{display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:500;color:#d7eaf3}
+.brand small{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.75rem;color:var(--night)}
+.brand small>span{background:var(--gold);border-radius:10px;padding:1px 8px}
 .layout{grid-template-rows:minmax(0,1fr) auto}
 .layout>aside,.layout>#divider{grid-row:1/3}
 .note-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 max(6px,env(safe-area-inset-bottom));min-width:0}
 .note-actions button{min-height:36px}
-#save-now{background:#20547b;color:white;border-color:#173b56;padding-inline:16px}
+#save-now{background:var(--accent);color:white;border-color:var(--night);padding-inline:16px}
 #action-result{color:#173b56;font-size:.85rem}
 #action-result:empty{display:none}
 #storage-state{font-size:.77rem;letter-spacing:0;border-radius:12px;padding:2px 9px;background:#d7eaf3;color:#173b56}
@@ -91,7 +107,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
 @media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){body{height:auto}.layout{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
 .navhead{flex-wrap:wrap;gap:4px}
-#add-appo,#add-link{font-weight:600;white-space:nowrap;color:#075b50;background:#e2f6ef;border:1px solid #89cdb9;border-radius:5px;padding:4px 7px}
+#add-appo,#add-link{font-weight:600;white-space:nowrap;color:var(--night);background:#fff3d6;border:1px solid #e3c177;border-radius:6px;padding:4px 7px}
 .note-links:empty{display:none}
 .note-links{flex:none;display:flex;gap:6px;overflow:auto;background:#edf6fb;padding:5px 10px}
 .note-links button,.note-picker .picker-list button{color:#145276;background:white;text-align:left;border:1px solid #b2cfe0;border-radius:5px;padding:5px 9px}
@@ -110,14 +126,14 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
 #tree .row[data-placement=before]{box-shadow:inset 0 3px #138368}
 #tree .row[data-placement=after]{box-shadow:inset 0 -3px #138368}
 @media(pointer:coarse){#tree .branch-grip{width:34px;min-height:38px}}
-.editor a{color:var(--accent)}
+.editor a{color:var(--accent);text-decoration:underline;cursor:pointer}
 .editor hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
 .editor blockquote{margin:.6em 0;padding:.1em 0 .1em .9em;border-left:3px solid var(--line);color:var(--dim)}
 .editor code{background:#eef3f7;border-radius:3px;padding:0 .25em;font-size:.92em}
 .editor pre code{background:none;padding:0}
 .md-source{display:block;width:100%;border:0;resize:none;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fbfcfd;tab-size:4}
 .md-source:focus{outline:none}
-#md-toggle[aria-pressed="true"],#focus-toggle[aria-pressed="true"]{background:#20547b;color:#fff;border-color:#173b56}
+#md-toggle[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--night)}
 .toolbar.markdown-mode [data-command]{display:none}
 .editor.drop-target,.md-source.drop-target{outline:2px dashed var(--accent);outline-offset:-6px}
 /* Focus mode: only the open note stays on screen. */
@@ -139,24 +155,79 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 .security-list{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
 .security-list dt{font-weight:650}.security-list dd{margin:0}
 #security{width:min(600px,calc(100% - 24px))}
-#github{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
+#github,#site-backup,#drive{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
 #github input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px}
-#github .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
-#github .github-actions{margin:14px 0}
+#github .check,#site-backup .check,#drive .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
+#github .github-actions,#site-backup .github-actions,#drive .github-actions{margin:14px 0}
 #github .secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
-#github-status{color:#173b56;font-weight:600;min-height:1.4em}
+#site-backup select,#drive select{display:block;width:100%;margin:4px 0 10px}
+#drive input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px;font-family:monospace;font-size:.85rem}
+#github-status,#site-status,#drive-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.phone-only{display:none}
+/* Phone: compact header, one screen at a time (tree or note), larger touch targets. */
+@media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){
+  .phone-only{display:revert}
+  .top{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;padding:8px 10px calc(8px) ;padding-top:max(8px,env(safe-area-inset-top))}
+  .brand{font-size:0;gap:0}.brand small{display:none}.brand img{width:36px;height:36px}
+  .current-name{grid-column:2;align-items:flex-start;text-align:left}
+  .current-name span{font-size:.62rem}.current-name strong{font-size:1.05rem}
+  #focus-toggle{grid-column:3;min-height:40px}
+  .menubar{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px}
+  .menubar>#share-backup{flex:1}
+  .more{flex:none}
+  .more>summary{padding-inline:1.1rem}
+  .menubar>#restore,.menubar>#lock,.menubar>#protect,.menubar>#share-book{display:none}
+  .menubar>button,.more>summary{min-height:42px;font-size:.95rem}
+  .more>summary{display:grid;place-items:center;height:100%}
+  .more>div{position:fixed;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));min-width:0;max-height:70dvh;overflow:auto}
+  .more>div button{min-height:46px;font-size:1rem}
+  .layout{display:block;padding:8px;min-height:0}
+  .layout>#divider{display:none}
+  aside{min-height:calc(100dvh - 140px)}
+  #tree .row{min-height:44px}
+  #tree .row .label{font-size:1rem}
+  .navhead button,#add-appo{min-height:40px}
+  .search{font-size:16px;padding:.55rem .6rem}
+  main,.layout>.note-actions{display:none}
+  body.phone-note aside{display:none}
+  body.phone-note main{display:block}
+  body.phone-note .layout>.note-actions{display:flex;position:sticky;bottom:0;z-index:10;background:var(--chrome);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+  #back-tree{min-height:40px;font-weight:700;color:var(--accent);border-color:#8fa1c6}
+  .meta{display:flex!important;flex-wrap:wrap;gap:6px}
+  .meta .crumb{flex:1 1 100%;order:3;font-size:.8rem}
+  .meta .actions button{min-height:40px}
+  .title{font-size:1.2rem!important;padding:.6rem .8rem}
+  .toolbar{flex-wrap:nowrap;overflow-x:auto;gap:6px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar button{flex:none;min-height:40px;min-width:40px}
+  .editor{max-height:none!important;min-height:55dvh!important;padding:14px!important;font-size:17px}
+  .doc{height:auto}
+  .footer{position:static!important}
+  .note-actions button{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  dialog{width:calc(100% - 20px)!important;max-height:92dvh;overflow:auto}
+  dialog button{min-height:44px}
+}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span aria-hidden="true">a</span>Appotree · Desktop <small>v1.2.0 <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="data:image/png;base64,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" alt="APPO">Appotree <small><span>v1.3.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
+  <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="shortcuts">Scorciatoie</button>
-    <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><button id="opml">Esporta OPML</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="share-backup" title="Backup compresso e cifrato, con nome del primo ramo e data e ora">Invia backup per email</button><button id="restore">Importa backup</button><button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button>
+    <details class="more"><summary>Altro</summary><div>
+      <button id="backup">Scarica backup (compresso e cifrato)</button><button id="archive-open" hidden>Backup e cestino</button>
+      <button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
+      <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="import-opml">Importa OPML</button>
+      <button class="phone-only" data-forward="restore">Importa backup</button><button class="phone-only" data-forward="lock">Blocca</button>
+      <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
+    </div></details>
+    <input id="opml-file" type="file" accept=".opml,.xml" hidden>
+    <input id="file" type="file" accept=".json,.txt,.appo,application/json,text/plain" hidden>
   </div>
 </header>
 <div class="layout">
@@ -169,8 +240,8 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div id="divider" role="separator" aria-label="Larghezza albero" aria-orientation="vertical" aria-valuemin="15" aria-valuemax="58" aria-valuenow="24" tabindex="0"></div>
   <main>
     <div class="doc" id="doc">
-      <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
-        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire)">Focus</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+      <div class="meta"><button id="back-tree" class="phone-only" type="button" aria-label="Torna all’albero delle note">‹ Note</button><div id="crumb" class="crumb"></div><div class="actions">
+        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
         <input id="md-file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden>
       </div></div>
       <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="65535">
@@ -212,7 +283,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   </form>
   <div id="password-start" hidden>
     <p>Hai già un quaderno cifrato?</p>
-    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button></div>
+    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button><button id="start-site" type="button" hidden>Ripristina dal sito</button><button id="start-drive" type="button">Ripristina da Google Drive</button></div>
   </div>
   <p class="security-note">Cifratura AES-256-GCM con chiave PBKDF2-SHA-256 (600.000 iterazioni). <button id="password-security" type="button" class="linklike">Dettagli</button></p>
 </dialog>
@@ -223,7 +294,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <dt>Algoritmo</dt><dd>AES-256-GCM (Web Crypto API del browser). GCM rileva anche qualsiasi modifica al file cifrato.</dd>
     <dt>Chiave</dt><dd>Derivata dalla password con PBKDF2-HMAC-SHA-256, 600.000 iterazioni e sale casuale di 128 bit. La chiave non è esportabile e resta in memoria solo finché il quaderno è sbloccato.</dd>
     <dt>Ogni salvataggio</dt><dd>Usa un vettore di inizializzazione casuale di 96 bit.</dd>
-    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su GitHub e token di GitHub.</dd>
+    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup esportati o inviati per email (compressi con gzip e poi cifrati), backup su Google Drive, su GitHub e sul sito, token di GitHub.</dd>
     <dt>Non cifrati</dt><dd>Esportazioni Markdown e OPML (chiedono conferma), testo copiato negli appunti e quaderno condiviso online.</dd>
     <dt>Password</dt><dd>Non viene mai salvata né inviata. Se la dimentichi, le note non si possono recuperare.</dd>
   </dl>
@@ -249,6 +320,36 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="actions"><button id="github-load-versions" type="button">Aggiorna elenco</button><button id="github-restore-version" type="button">Ripristina questa versione</button></div>
   <p id="github-status" role="status"></p>
   <button id="github-close" type="button">Chiudi</button>
+</dialog>
+<dialog id="site-backup" aria-labelledby="site-title">
+  <h2 id="site-title">Backup su marcocostanzo.com</h2>
+  <p class="security-note">Sul sito va solo il quaderno già cifrato sul tuo dispositivo con AES-256-GCM: il server non conosce la password e non può leggere le note. Il servizio risponde solo a chi ha aperto questa pagina con la sua password.</p>
+  <label class="check"><input id="site-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti)</label>
+  <div class="actions github-actions">
+    <button id="site-save" type="button">Salva ora sul sito</button>
+    <button id="site-restore-last" type="button">Ripristina l’ultimo backup</button>
+  </div>
+  <label for="site-versions">Versioni salvate</label>
+  <select id="site-versions"><option value="">Premi «Aggiorna elenco»</option></select>
+  <div class="actions"><button id="site-load" type="button">Aggiorna elenco</button><button id="site-restore" type="button">Ripristina questa versione</button></div>
+  <p id="site-status" role="status"></p>
+  <button id="site-close" type="button">Chiudi</button>
+</dialog>
+<dialog id="drive" aria-labelledby="drive-title">
+  <h2 id="drive-title">Backup su Google Drive</h2>
+  <p class="security-note">Su Drive va solo il quaderno già cifrato sul tuo dispositivo con AES-256-GCM: Google non conosce la password e non può leggere le note. Appotree chiede l’accesso solo ai file che crea lui (cartella «Appotree backup»), non al resto del tuo Drive.</p>
+  <label for="drive-client">ID client Google</label>
+  <input id="drive-client" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+  <label class="check"><input id="drive-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti, finché l’accesso a Google è attivo)</label>
+  <div class="actions github-actions">
+    <button id="drive-save" type="button">Salva ora su Drive</button>
+    <button id="drive-restore-last" type="button">Ripristina l’ultimo backup</button>
+  </div>
+  <label for="drive-versions">Versioni salvate</label>
+  <select id="drive-versions"><option value="">Premi «Aggiorna elenco»</option></select>
+  <div class="actions"><button id="drive-load" type="button">Aggiorna elenco</button><button id="drive-restore" type="button">Ripristina questa versione</button></div>
+  <p id="drive-status" role="status"></p>
+  <button id="drive-close" type="button">Chiudi</button>
 </dialog>
 <dialog id="keys" aria-labelledby="keys-title">
   <h2 id="keys-title">Scorciatoie</h2>
@@ -283,13 +384,13 @@ if(windowsHost){
   if(data.error)task.reject(new Error(data.error));else task.resolve(data.result);
  });
 }
-function desktopRequest(action,text='',filename=''){
+function desktopRequest(action,text='',filename='',subject='',body=''){
  if(windowsHost)return new Promise((resolve,reject)=>{
   const id=++nextRequest;
   pendingRequests.set(id,{resolve,reject});
-  windowsHost.postMessage({id,action,text,filename});
+  windowsHost.postMessage({id,action,text,filename,subject,body});
  });
- return window.webkit.messageHandlers.appotree.postMessage({action,text,filename});
+ return window.webkit.messageHandlers.appotree.postMessage({action,text,filename,subject,body});
 }
 function alert(text){return desktopRequest('alert',text)}
 function confirm(text){return desktopRequest('confirm',text)}
@@ -412,7 +513,22 @@ async function unseal(data, password) {
   if (salt.length !== 16 || iv.length !== 12 || typeof data.content !== 'string') throw new Error('Formato non valido');
   const secret = await derive(password, salt);
   const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, secret, bytes(data.content));
-  return {secret,data:JSON.parse(decoder.decode(plain))};
+  const text = data.compression === 'gzip' ? await gunzip(plain) : decoder.decode(plain);
+  return {secret,data:JSON.parse(text)};
+}
+// Backup files are compressed with gzip and then encrypted: {version:2, compression:'gzip', salt, iv, content}.
+async function gzip(text) {
+  const stream = new Blob([encoder.encode(text)]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function gunzip(data) {
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+async function sealBackup(text, secret, salt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const content = await crypto.subtle.encrypt({name:'AES-GCM', iv}, secret, await gzip(text));
+  return {version:2, compression:'gzip', salt, iv:base64(iv), content:base64(content)};
 }
 function loadWorkspace(data) {
   notes = decode(data);
@@ -453,7 +569,7 @@ function save() {
       showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       confirmSaved(!!encrypted);
-      if (encrypted) scheduleGithubBackup();
+      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); scheduleDriveBackup(); }
       return true;
     } catch {
       showStorage('Locale · non salvato','error');
@@ -532,6 +648,8 @@ async function lockWorkspace() {
 }
 byId('protect').onclick = () => passwordPrompt('enable');
 byId('lock').onclick = lockWorkspace;
+byId('back-tree').onclick = () => showPhoneNote(false);
+for (const button of document.querySelectorAll('[data-forward]')) button.onclick = () => byId(button.dataset.forward).click();
 byId('password-cancel').onclick = () => passwordDialog.close();
 passwordDialog.oncancel = event => {
   if (passwordMode === 'unlock' || working || (passwordMode === 'enable' && mustProtect())) event.preventDefault();
@@ -543,6 +661,8 @@ passwordDialog.onclose = () => {
 };
 byId('start-import').onclick = () => byId('restore').click();
 byId('start-github').onclick = () => { passwordDialog.close(); openGithub(); };
+byId('start-site').onclick = () => { passwordDialog.close(); openSiteBackup(); };
+byId('start-drive').onclick = () => { passwordDialog.close(); openDrive(); };
 byId('password-security').onclick = () => byId('security').showModal();
 byId('security-open').onclick = () => byId('security').showModal();
 byId('password-form').onsubmit = async event => {
@@ -943,6 +1063,8 @@ function renderTree() {
     const label = rowButton(isSearch ? pathTo(note,index) : name(note), () => {
       const wasOpen = note.id === current;
       openNote(note.id);
+      // On a phone a tap shows the note; the title field renames it.
+      if (stacked.matches) { showPhoneNote(true); return; }
       // Opening the note rebuilds the tree, so use the new label.
       if (wasOpen) beginRename(byId(label.id), note);
     }, 'label');
@@ -1016,12 +1138,14 @@ function updateMetadata() {
 function render() {
   const note = active();
   byId('doc').hidden = !note;
-  if (!note) { notebookTools.refresh(); mdSource.value = ''; }
+  if (!note) { notebookTools.refresh(); mdSource.value = ''; document.body.classList.remove('phone-note'); }
   byId('empty').hidden = !!note;
   if (!note && typeof setFocusMode === 'function' && inFocus()) setFocusMode(false);
+  updateCurrentName();
   if (note) {
     title.value = note.title;
     editor.innerHTML = note.html;
+    linkify(editor);
     if (markdownMode) { showMarkdownSource(note); fitSource(); }
     updateMetadata();
   }
@@ -1076,7 +1200,13 @@ function create(parent, afterId = null) {
   notes.splice(position, 0, {id,parent,title:'',html:''});
   search.value = '';
   openNote(id);
+  if (stacked.matches) showPhoneNote(true);
   title.focus();
+}
+// Phone: one screen at a time, the tree or the open note.
+function showPhoneNote(on) {
+  document.body.classList.toggle('phone-note', on && !!active());
+  if (on) scrollTo(0, 0);
 }
 function capture() {
   const note = active();
@@ -1125,6 +1255,7 @@ byId('copy-note').onclick = async () => {
 };
 search.oninput = renderTree;
 title.oninput = () => {
+  queueMicrotask(updateCurrentName);
   active().title = title.value;
   renderTree();
   updateMetadata();
@@ -1186,8 +1317,8 @@ byId('remove').onclick = async () => {
   openNote(note.parent ?? notes[0]?.id ?? null);
   (active() ? title : byId('first')).focus();
 };
-function downloadFile(content,type,extension){
-  desktopRequest('export',content,'Appotree-'+new Date().toISOString().slice(0,10)+extension).catch(e=>alert(e.message));
+function downloadFile(content,type,extension,name){
+  return desktopRequest('export',content,name||'Appotree-'+new Date().toISOString().slice(0,10)+extension).catch(e=>{alert(e.message);return false;});
 }
 function escapeMarkdown(value) {
   return value.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
@@ -1677,12 +1808,79 @@ function dropShortcutMarker() {
   node.data = node.data.replace(/​/g, '');
   selection.collapse(node, offset - removed);
 }
-// Ctrl/Cmd + click opens a link written in the note.
+// The open note's name stays visible at the top (and in the browser tab).
+function updateCurrentName() {
+  const note = active();
+  const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
+  byId('current-name').textContent = name;
+  byId('focus-toggle').disabled = !note;
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.0';
+}
+// Web addresses written in a note become links: http(s)://… and www.…
+const urlPattern = /(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/gi;
+const urlTest = new RegExp(urlPattern.source, 'i');
+const urlHref = text => /^www\./i.test(text) ? 'https://' + text : text;
+function linkTextNode(node, until = node.data.length) {
+  // Wraps every address in node.data[0, until) in a link. Returns the last text node created.
+  if (node.parentElement?.closest('a,code,pre')) return node;
+  const text = node.data.slice(0, until);
+  const found = [...text.matchAll(urlPattern)].filter(m => !/[A-Za-z0-9@]/.test(text[m.index - 1] || ''));
+  for (const m of found.reverse()) {
+    const range = document.createRange();
+    range.setStart(node, m.index);
+    range.setEnd(node, m.index + m[0].length);
+    const link = document.createElement('a');
+    link.href = urlHref(m[0]);
+    range.surroundContents(link);
+  }
+  return node;
+}
+function linkify(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (urlTest.test(walker.currentNode.data)) nodes.push(walker.currentNode);
+  for (const node of nodes) linkTextNode(node);
+}
+// After a space or a new line, the address just typed becomes a link; the cursor stays where it was.
+editor.addEventListener('input', event => {
+  if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
+    const block = getSelection().anchorNode;
+    const previous = (block?.nodeType === 1 ? block : block?.parentElement)?.closest('p,div,li,h1,h2,h3,blockquote')?.previousElementSibling;
+    if (previous && editor.contains(previous)) { linkify(previous); capture(); }
+    return;
+  }
+  if (event.inputType !== 'insertText' || !/\s/.test(event.data || '')) return;
+  const selection = getSelection();
+  const node = selection.anchorNode;
+  if (!selection.isCollapsed || node?.nodeType !== 3 || node.parentElement?.closest('a,code,pre')) return;
+  const offset = selection.anchorOffset;
+  const before = node.data.slice(0, offset - 1);
+  const word = before.match(/(?:https?:\/\/|www\.)[^\s<>"]*$/i);
+  if (!word || !urlTest.test(word[0])) return;
+  const match = word[0].match(/^(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/i)[0];
+  if (/[A-Za-z0-9@]/.test(before[word.index - 1] || '')) return;
+  const range = document.createRange();
+  range.setStart(node, word.index);
+  range.setEnd(node, word.index + match.length);
+  const link = document.createElement('a');
+  link.href = urlHref(match);
+  range.surroundContents(link);
+  const after = link.nextSibling;
+  if (after?.nodeType === 3) selection.collapse(after, offset - word.index - match.length);
+  capture();
+});
+editor.addEventListener('paste', () => setTimeout(() => {
+  // Pasted addresses become links too (the paragraph with the cursor is left as typed).
+  const here = getSelection().anchorNode;
+  for (const block of editor.querySelectorAll('p,li,div,h1,h2,h3,blockquote')) if (!block.contains(here)) linkify(block);
+  capture();
+}, 0));
+// A click on a link opens it in a new tab. Alt + click places the cursor to edit its text.
 editor.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
-  if (!link || !(event.ctrlKey || event.metaKey) || !safeHref(link.getAttribute('href'))) return;
+  if (!link || event.altKey || !safeHref(link.getAttribute('href'))) return;
   event.preventDefault();
-  window.open(link.getAttribute('href'), '_blank', 'noopener');
+  desktopRequest('openLink', urlHref(link.getAttribute('href'))).catch(error => alert(error.message));
 });
 // --- Import a .md file into the open note -----------------------------------
 const mdImportDialog = byId('md-import');
@@ -1975,16 +2173,355 @@ byId('github-restore-version').onclick = () => githubTask(async () => {
   await restoreFromGithub(ref);
   return '';
 });
+// --- Encrypted backup on marcocostanzo.com -------------------------------------
+// Served by the WordPress snippet appotree-site-backup.php. The page that hosts Appotree is
+// password protected: its WordPress cookie is what opens the service. Only the sealed notebook is sent.
+const siteBackup = window.origin === 'https://marcocostanzo.com';
+const siteEndpoint = 'https://marcocostanzo.com/wp-json/appotree/v1/vault';
+const siteDialog = byId('site-backup');
+const siteStatus = byId('site-status');
+const siteKey = 'appotree-site-v1';
+let siteBusy = false;
+let siteTimer = null;
+function siteConfig() {
+  try { return JSON.parse(localStorage.getItem(siteKey)) || {}; } catch { return {}; }
+}
+function storeSiteConfig(config) {
+  try { localStorage.setItem(siteKey, JSON.stringify(config)); } catch {}
+}
+async function siteRequest(payload) {
+  const response = await fetch(siteEndpoint, {method:'POST', credentials:'same-origin', cache:'no-store',
+    headers:{'Content-Type':'application/json', 'X-Appotree':'1'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(30000)});
+  if (!response.ok) throw Error(
+    response.status === 404 ? (payload.op === 'read' ? 'Backup non trovato sul sito.' : 'Il servizio di backup non è attivo sul sito.') :
+    response.status === 401 || response.status === 403 ? 'Accesso negato: ricarica la pagina e inserisci la password della pagina.' :
+    response.status === 413 ? 'Quaderno troppo grande per il backup sul sito.' :
+    'Il sito non risponde (errore ' + response.status + ').');
+  return response.json();
+}
+async function uploadToSite() {
+  if (shared) throw Error('Il backup sul sito è disponibile per il quaderno personale.');
+  if (!vault || !vaultKey) throw Error('Sblocca il quaderno prima del backup.');
+  if (!await pendingSave) throw Error('Il salvataggio locale non è riuscito.');
+  const {version, salt, iv, content} = JSON.parse(JSON.stringify(vault));
+  if (version !== 2 || !content) throw Error('Il quaderno non è cifrato: backup annullato.');
+  await siteRequest({op:'save', vault:{version, salt, iv, content}});
+  const config = siteConfig();
+  config.last = Date.now();
+  storeSiteConfig(config);
+  return 'Backup cifrato salvato sul sito alle ' + githubClock.format(new Date()) + '.';
+}
+function scheduleSiteBackup() {
+  const config = siteConfig();
+  if (!siteBackup || !config.auto || !vaultKey || shared || siteTimer) return;
+  const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
+  siteTimer = setTimeout(async () => {
+    siteTimer = null;
+    if (siteBusy || !vaultKey) return;
+    siteBusy = true;
+    try { status.textContent = await uploadToSite(); }
+    catch (error) { status.textContent = 'Backup sul sito non riuscito: ' + error.message; }
+    finally { siteBusy = false; }
+  }, wait);
+}
+async function restoreFromSite(id) {
+  const data = (await siteRequest({op:'read', id})).vault;
+  if (data?.version !== 2 || !data.content) throw Error('Il backup sul sito non è un quaderno cifrato di Appotree.');
+  siteDialog.close();
+  importVault = data;
+  passwordPrompt('import');
+  importVault = data;
+}
+async function siteTask(task) {
+  if (siteBusy) return;
+  siteBusy = true;
+  const controls = siteDialog.querySelectorAll('button,input,select');
+  controls.forEach(control => control.disabled = true);
+  siteStatus.textContent = 'Operazione in corso…';
+  try { siteStatus.textContent = await task() || ''; }
+  catch (error) { siteStatus.textContent = error.message; }
+  finally { siteBusy = false; controls.forEach(control => control.disabled = false); byId('site-save').disabled = !vaultKey || shared; }
+}
+function openSiteBackup() {
+  if (!siteBackup || shared || siteDialog.open) return;
+  const config = siteConfig();
+  byId('site-auto').checked = !!config.auto;
+  siteStatus.textContent = config.last ? 'Ultimo backup da questo dispositivo: ' + githubClock.format(new Date(config.last)) + '.' : '';
+  byId('site-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
+  byId('site-save').disabled = !vaultKey;
+  siteDialog.showModal();
+}
+// Google Drive is the main online backup. GitHub and the website stay available where already in use.
+byId('github-open').hidden = byId('start-github').hidden = !githubConfig().repo;
+byId('start-drive').hidden = true; // Google Drive needs the web page's origin: not available in the desktop app.
+byId('site-open').hidden = byId('start-site').hidden = !siteBackup || !siteConfig().last;
+byId('site-open').onclick = openSiteBackup;
+byId('site-close').onclick = () => siteDialog.close();
+siteDialog.oncancel = event => { if (siteBusy) event.preventDefault(); };
+siteDialog.onclose = () => { if (!passwordDialog.open) setTimeout(requireProtection, 0); };
+byId('site-auto').onchange = () => {
+  const config = siteConfig();
+  config.auto = byId('site-auto').checked;
+  storeSiteConfig(config);
+  siteStatus.textContent = config.auto ? 'Backup automatico attivo su questo dispositivo.' : 'Backup automatico disattivato.';
+  scheduleSiteBackup();
+};
+byId('site-save').onclick = () => siteTask(uploadToSite);
+byId('site-restore-last').onclick = () => siteTask(async () => { await restoreFromSite(''); return ''; });
+byId('site-load').onclick = () => siteTask(async () => {
+  const {versions} = await siteRequest({op:'list'});
+  const select = byId('site-versions');
+  select.replaceChildren();
+  for (const version of versions) select.add(new Option(githubClock.format(new Date(version.time * 1000)), version.id));
+  if (!versions.length) select.add(new Option('Nessun backup ancora', ''));
+  return versions.length ? versions.length + ' versioni sul sito.' : '';
+});
+byId('site-restore').onclick = () => siteTask(async () => {
+  const id = byId('site-versions').value;
+  if (!id) throw Error('Scegli prima una versione dall’elenco.');
+  await restoreFromSite(id);
+  return '';
+});
+// --- Encrypted backup on Google Drive ----------------------------------------
+// Google Identity Services gives a short-lived access token (about one hour) for the drive.file scope:
+// Appotree can see only the files it created. Every backup is a new file in «Appotree backup»; the last 60 are kept.
+const driveDialog = byId('drive');
+const driveStatus = byId('drive-status');
+const driveKey = 'appotree-drive-v1';
+const driveFolderName = 'Appotree backup';
+const driveKeep = 60;
+// OAuth client of the Google Cloud project «Appotree», authorized for https://marcocostanzo.com (not a secret).
+const driveDefaultClient = window.origin === 'https://marcocostanzo.com' ? '276731975967-f7sh48nmoi9g1hth48gqtlcplpkkgc0a.apps.googleusercontent.com' : '';
+let driveBusy = false;
+let driveTimer = null;
+let driveAccess = null; // {token, until}
+let gisLoading = null;
+function driveConfig() {
+  try { return JSON.parse(localStorage.getItem(driveKey)) || {}; } catch { return {}; }
+}
+function storeDriveConfig(config) {
+  try { localStorage.setItem(driveKey, JSON.stringify(config)); } catch {}
+}
+function loadGis() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  gisLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => { gisLoading = null; reject(Error('Non riesco a caricare l’accesso Google. Controlla la connessione.')); };
+    document.head.append(script);
+  });
+  return gisLoading;
+}
+function driveTokenValid() {
+  return driveAccess && driveAccess.until > Date.now() + 60000;
+}
+async function driveToken(interactive = true) {
+  if (driveTokenValid()) return driveAccess.token;
+  if (!interactive) throw Error('Accesso a Google scaduto: apri «Backup Drive» e salva a mano.');
+  const clientId = driveConfig().clientId || driveDefaultClient;
+  if (!clientId) throw Error('Inserisci prima l’ID client Google.');
+  await loadGis();
+  return new Promise((resolve, reject) => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: response => {
+        if (response.error || !response.access_token) { reject(Error('Accesso a Google non concesso.')); return; }
+        driveAccess = {token: response.access_token, until: Date.now() + (Number(response.expires_in) || 3600) * 1000};
+        resolve(driveAccess.token);
+      },
+      error_callback: error => reject(Error(error?.type === 'popup_closed' ? 'Finestra di Google chiusa prima di concedere l’accesso.' :
+        error?.type === 'popup_failed_to_open' ? 'Il browser ha bloccato la finestra di Google: consenti i popup per questo sito.' : 'Accesso a Google non riuscito.'))
+    });
+    client.requestAccessToken({prompt: ''});
+  });
+}
+async function driveRequest(url, {method = 'GET', body, headers = {}, raw = false, interactive = true} = {}) {
+  const token = await driveToken(interactive);
+  const response = await fetch(url.startsWith('https:') ? url : 'https://www.googleapis.com/drive/v3/' + url, {
+    method, cache:'no-store', signal:AbortSignal.timeout(30000), body,
+    headers:{'Authorization':'Bearer ' + token, ...headers}
+  });
+  if (response.status === 401) driveAccess = null;
+  if (!response.ok) throw Error(
+    response.status === 401 ? 'Accesso a Google scaduto. Riprova: ti verrà chiesto di nuovo.' :
+    response.status === 403 ? 'Google ha rifiutato la richiesta: controlla che la Google Drive API sia attiva nel progetto.' :
+    response.status === 404 ? 'File non trovato su Drive.' :
+    'Google Drive non risponde (errore ' + response.status + ').');
+  if (method === 'DELETE') return null;
+  return raw ? response.text() : response.json();
+}
+async function driveFolder(interactive = true) {
+  const config = driveConfig();
+  if (config.folder) {
+    try {
+      const folder = await driveRequest('files/' + config.folder + '?fields=id,trashed', {interactive});
+      if (!folder.trashed) return config.folder;
+    } catch (error) { if (!/non trovato/.test(error.message)) throw error; }
+  }
+  const query = "name='" + driveFolderName + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const found = await driveRequest('files?fields=files(id)&q=' + encodeURIComponent(query), {interactive});
+  const id = found.files[0]?.id || (await driveRequest('files?fields=id', {method:'POST', interactive,
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:driveFolderName, mimeType:'application/vnd.google-apps.folder'})})).id;
+  const next = driveConfig();
+  next.folder = id;
+  storeDriveConfig(next);
+  return id;
+}
+async function driveFiles(folder, interactive = true) {
+  const query = "'" + folder + "' in parents and trashed=false";
+  return (await driveRequest('files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,createdTime)&q=' + encodeURIComponent(query), {interactive})).files;
+}
+async function uploadToDrive(interactive = true) {
+  if (shared) throw Error('Il backup su Drive è disponibile per il quaderno personale.');
+  if (!vault || !vaultKey) throw Error('Sblocca il quaderno prima del backup.');
+  if (!await pendingSave) throw Error('Il salvataggio locale non è riuscito.');
+  const {version, salt, iv, content} = JSON.parse(JSON.stringify(vault));
+  if (version !== 2 || !content) throw Error('Il quaderno non è cifrato: backup annullato.');
+  const folder = await driveFolder(interactive);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const boundary = 'appotree-' + crypto.randomUUID();
+  const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify({name:'appotree-' + stamp + '.json', parents:[folder], mimeType:'application/json',
+      description:'Quaderno Appotree cifrato (AES-256-GCM, PBKDF2-SHA-256 600.000 iterazioni).'}) +
+    '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify({version, salt, iv, content}) + '\r\n--' + boundary + '--';
+  await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', body, interactive,
+    headers:{'Content-Type':'multipart/related; boundary=' + boundary}});
+  const config = driveConfig();
+  config.last = Date.now();
+  storeDriveConfig(config);
+  try {
+    for (const old of (await driveFiles(folder, interactive)).slice(driveKeep)) await driveRequest('files/' + old.id, {method:'DELETE', interactive});
+  } catch {}
+  return 'Backup cifrato salvato su Google Drive alle ' + githubClock.format(new Date()) + '.';
+}
+function scheduleDriveBackup() {
+  const config = driveConfig();
+  if (!config.auto || !(config.clientId || driveDefaultClient) || !vaultKey || shared || driveTimer) return;
+  const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
+  driveTimer = setTimeout(async () => {
+    driveTimer = null;
+    if (driveBusy || !vaultKey) return;
+    driveBusy = true;
+    try { status.textContent = await uploadToDrive(false); }
+    catch (error) { status.textContent = 'Backup Drive non eseguito: ' + error.message; }
+    finally { driveBusy = false; }
+  }, wait);
+}
+async function restoreFromDrive(id) {
+  if (!id) {
+    const files = await driveFiles(await driveFolder());
+    if (!files.length) throw Error('Nessun backup su Drive.');
+    id = files[0].id;
+  }
+  let data;
+  try { data = JSON.parse(await driveRequest('files/' + id + '?alt=media', {raw:true})); } catch (error) {
+    throw error instanceof SyntaxError ? Error('Il file su Drive non è un backup di Appotree.') : error;
+  }
+  if (data?.version !== 2 || !data.content) throw Error('Il file su Drive non è un quaderno cifrato di Appotree.');
+  driveDialog.close();
+  importVault = data;
+  passwordPrompt('import');
+  importVault = data;
+}
+function saveDriveSettings() {
+  const config = driveConfig();
+  const clientId = byId('drive-client').value.trim();
+  if (clientId && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) throw Error('L’ID client Google finisce con .apps.googleusercontent.com.');
+  if (clientId !== (config.clientId || driveDefaultClient)) { driveAccess = null; delete config.folder; }
+  config.clientId = clientId === driveDefaultClient ? '' : clientId;
+  config.auto = byId('drive-auto').checked;
+  storeDriveConfig(config);
+}
+async function driveTask(task) {
+  if (driveBusy) return;
+  driveBusy = true;
+  const controls = driveDialog.querySelectorAll('button,input,select');
+  driveStatus.textContent = 'Operazione in corso…';
+  try {
+    saveDriveSettings();
+    const running = task();
+    controls.forEach(control => control.disabled = true);
+    driveStatus.textContent = await running || '';
+  }
+  catch (error) { driveStatus.textContent = error.message; }
+  finally { driveBusy = false; controls.forEach(control => control.disabled = false); byId('drive-save').disabled = !vaultKey || shared; }
+}
+function openDrive() {
+  if (shared || driveDialog.open) return;
+  const config = driveConfig();
+  byId('drive-client').value = config.clientId || driveDefaultClient;
+  byId('drive-auto').checked = !!config.auto;
+  driveStatus.textContent = config.last ? 'Ultimo backup da questo dispositivo: ' + githubClock.format(new Date(config.last)) + '.' : '';
+  byId('drive-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
+  byId('drive-save').disabled = !vaultKey;
+  driveDialog.showModal();
+  loadGis().catch(() => {});
+}
+
+byId('drive-close').onclick = () => { try { saveDriveSettings(); } catch {} driveDialog.close(); };
+driveDialog.oncancel = event => { if (driveBusy) event.preventDefault(); };
+driveDialog.onclose = () => { if (!passwordDialog.open) setTimeout(requireProtection, 0); };
+byId('drive-auto').onchange = () => driveTask(async () => {
+  scheduleDriveBackup();
+  return byId('drive-auto').checked ? 'Backup automatico attivo su questo dispositivo.' : 'Backup automatico disattivato.';
+});
+byId('drive-save').onclick = () => driveTask(() => uploadToDrive(true));
+byId('drive-restore-last').onclick = () => driveTask(async () => { await restoreFromDrive(''); return ''; });
+byId('drive-load').onclick = () => driveTask(async () => {
+  const files = await driveFiles(await driveFolder());
+  const select = byId('drive-versions');
+  select.replaceChildren();
+  for (const file of files) select.add(new Option(githubClock.format(new Date(file.createdTime)), file.id));
+  if (!files.length) select.add(new Option('Nessun backup ancora', ''));
+  return files.length ? files.length + ' versioni su Drive.' : '';
+});
+byId('drive-restore').onclick = () => driveTask(async () => {
+  const id = byId('drive-versions').value;
+  if (!id) throw Error('Scegli prima una versione dall’elenco.');
+  await restoreFromDrive(id);
+  return '';
+});
 setMarkdownMode(markdownMode);
+// Name: first branch of the tree + version (local date and time), e.g. «Progetti_2026-12-16_17-34.appo».
+function backupName() {
+  const first = notes.find(note => note.parent === null);
+  const title = (first?.title || 'Appotree').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+    .trim().replace(/\s+/g, '-').slice(0, 60) || 'Appotree';
+  const now = new Date(), two = value => String(value).padStart(2, '0');
+  return title + '_' + now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()) + '_' + two(now.getHours()) + '-' + two(now.getMinutes());
+}
+async function backupFile() {
+  if (!vaultKey || !vault) throw Error('Sblocca il quaderno prima del backup.');
+  return {name:backupName(), text:JSON.stringify(await sealBackup(JSON.stringify(snapshot()), vaultKey, vault.salt))};
+}
 byId('backup').onclick = async () => {
   try {
-    const data = JSON.stringify(snapshot(),null,2);
-    const backup = vaultKey ? JSON.stringify(await seal(data, vaultKey, vault.salt)) : data;
-    downloadFile(backup, 'application/json', '.json');
-  } catch {
-    alert('Impossibile esportare il backup.');
+    const {name, text} = await backupFile();
+    downloadFile(text, 'application/octet-stream', '', name + '.appo');
+  } catch (error) {
+    alert(error.message || 'Impossibile esportare il backup.');
   }
 };
+// Send the backup by email: the app saves the .appo file and opens a new email with it attached
+// (macOS Mail) or opens a pre-filled email next to the saved file (Windows).
+byId('share-backup').onclick = async () => {
+  let backup;
+  try { backup = await backupFile(); } catch (error) { await alert(error.message || 'Impossibile preparare il backup.'); return; }
+  const {name, text} = backup;
+  const subject = 'Backup Appotree ' + name;
+  const body = 'Backup compresso e cifrato (AES-256-GCM) di Appotree: ' + name + '.appo\nSi apre solo con la password del quaderno, da «Importa backup».';
+  try {
+    const sent = await desktopRequest('mailBackup', text, name + '.appo', subject, body);
+    if (sent) status.textContent = sent === 'saved' ? 'Backup ' + name + '.appo salvato: allegalo alla mail che si è aperta.' : 'Backup ' + name + ' pronto per l’invio.';
+  } catch (error) { await alert(error.message || 'Impossibile inviare il backup.'); }
+};
+document.addEventListener('click', event => {
+  // Close the «Altro» menu after a choice or a click elsewhere.
+  for (const menu of document.querySelectorAll('details.more[open]')) if (!menu.contains(event.target) || event.target.closest('.more>div button')) menu.open = false;
+});
 byId('restore').onclick = async () => {
  try {const raw=await desktopRequest('import');if(raw)await byId('file').onchange({target:{files:[{text:async()=>raw}]}});}
  catch(e){alert(e.message)}

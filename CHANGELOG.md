@@ -2,6 +2,15 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.3.0 · Appotree Desktop (Mac e Windows) · 16 dicembre 2026
+
+- Stessa grafica blu notte e oro della versione web, con logo APPO incluso nell'app (funziona anche offline).
+- **Invia backup per email**: file .appo compresso e cifrato, chiamato come il primo ramo con data e ora. Su Mac si apre una nuova email di Mail con il file allegato; su Windows il file viene salvato, mostrato in Esplora file e si apre una email da completare.
+- Importa backup accetta i file .appo (e ancora .json).
+- Link cliccabili nelle note: si aprono nel browser predefinito.
+- Pulsante Focus e nome della nota aperta sempre in alto; interfaccia compatta quando la finestra è stretta.
+- Il backup su Google Drive resta solo nella versione web, perché richiede l'indirizzo del sito.
+
 ## 1.3.0 · Appotree portatile (appotree.html) · 16 dicembre 2026
 
 - Grafica più semplice in blu notte con il logo APPO. In alto restano Focus, Invia backup per email, Importa backup e Blocca; le altre funzioni sono nel menu **Altro**.
