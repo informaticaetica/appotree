@@ -2,6 +2,11 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.4.1 · Appotree web + plugin WordPress · 16 dicembre 2026
+
+- Installazioni anche su digireale.com: l'app usa l'archivio del sito che la ospita.
+- Nuovo plugin WordPress "Appotree" (cartella wordpress-plugin/appotree): archivio dei quaderni e shortcode [appotree] per creare un'installazione in una pagina protetta da password, senza WPCode.
+
 ## 1.4.0 · Appotree web · 16 dicembre 2026
 
 - Installazioni sul sito: una pagina di marcocostanzo.com protetta da password (per esempio /ae) apre e salva il quaderno nel proprio archivio sul sito. Ogni pagina ha un archivio separato; il quaderno resta cifrato nel browser con la password del quaderno.

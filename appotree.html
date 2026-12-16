@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.4.0">
+<meta name="application-version" content="1.4.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appotree · v1.4.0</title>
+<title>Appotree · v1.4.1</title>
 <style>
 :root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
@@ -241,7 +241,7 @@ body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.4.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.4.1</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
   <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button><button id="theme-toggle" aria-pressed="false" title="Tema scuro per scrivere">☾ Scuro</button>
   <div class="menubar" role="group" aria-label="File">
@@ -374,7 +374,7 @@ body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
   <button id="github-close" type="button">Chiudi</button>
 </dialog>
 <dialog id="site-backup" aria-labelledby="site-title">
-  <h2 id="site-title">Backup su marcocostanzo.com</h2>
+  <h2 id="site-title">Backup sul sito</h2>
   <p class="security-note">Sul sito va solo il quaderno già cifrato sul tuo dispositivo con AES-256-GCM: il server non conosce la password e non può leggere le note. Il servizio risponde solo a chi ha aperto questa pagina con la sua password.</p>
   <label class="check"><input id="site-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti)</label>
   <div class="actions github-actions">
@@ -426,12 +426,13 @@ body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
-// Site installation: a password-protected page on marcocostanzo.com that hosts Appotree and sets
+// Site installation: a password-protected page on one of Marco's sites that hosts Appotree and sets
 // window.APPOTREE_SITE = {page:<page id>}. The notebook then lives in that page's archive on the site.
 const siteInstall = (() => {
   try {
     const config = window.parent !== window && window.parent.APPOTREE_SITE;
-    return config && Number.isInteger(config.page) && window.origin === 'https://marcocostanzo.com' ? {page:config.page, name:String(config.name || '')} : null;
+    const sites = ['https://marcocostanzo.com', 'https://digireale.com'];
+    return config && Number.isInteger(config.page) && sites.includes(window.origin) ? {page:config.page, name:String(config.name || '')} : null;
   } catch { return null; }
 })();
 const key = 'rametto-workspace-v1' + (siteInstall ? '@' + siteInstall.page : '');
@@ -1887,7 +1888,7 @@ function updateCurrentName() {
   const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
   byId('current-name').textContent = name;
   byId('focus-toggle').disabled = !note;
-  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.4.0';
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.4.1';
 }
 // Web addresses written in a note become links: http(s)://…, www.… and bare domains such as esempio.com/pagina.
 const urlTlds = 'com|it|org|net|eu|info|biz|io|dev|app|me|co|uk|de|fr|es|ch|at|be|nl|pt|pl|se|no|dk|fi|ie|gr|ro|us|ca|au|br|jp|cn|in|ru|sm|va|edu|gov|ai|tv|online|site|shop|store|blog|tech|news|cloud|page|xyz|club|live|link|email|studio|agency|digital|media|web|website';
@@ -2266,8 +2267,8 @@ byId('github-restore-version').onclick = () => githubTask(async () => {
 // --- Encrypted backup on marcocostanzo.com -------------------------------------
 // Served by the WordPress snippet appotree-site-backup.php. The page that hosts Appotree is
 // password protected: its WordPress cookie is what opens the service. Only the sealed notebook is sent.
-const siteBackup = window.origin === 'https://marcocostanzo.com';
-const siteEndpoint = 'https://marcocostanzo.com/wp-json/appotree/v1/vault';
+const siteBackup = window.origin === 'https://marcocostanzo.com' || !!siteInstall;
+const siteEndpoint = (siteInstall ? window.origin : 'https://marcocostanzo.com') + '/wp-json/appotree/v1/vault';
 const siteDialog = byId('site-backup');
 const siteStatus = byId('site-status');
 const siteKey = 'appotree-site-v1';
@@ -2976,7 +2977,7 @@ async function pushToSite() {
 }
 async function loadFromSite() {
   showStorage('Sito · carico…', 'pending');
-  status.textContent = 'Carico il quaderno da marcocostanzo.com…';
+  status.textContent = 'Carico il quaderno da ' + location.hostname + '…';
   try {
     const answer = await siteRequest({op:'latest'});
     const meta = siteMeta();
@@ -2992,7 +2993,7 @@ async function loadFromSite() {
       status.textContent = 'Quaderno caricato dal sito.';
     } else {
       showStorage(vault ? 'Sito · da inviare' : 'Sito · nuovo', vault ? 'pending' : 'online');
-      status.textContent = vault ? 'Il sito non ha ancora il quaderno: lo invio dopo lo sblocco.' : 'Nuovo quaderno su marcocostanzo.com: scegli la password.';
+      status.textContent = vault ? 'Il sito non ha ancora il quaderno: lo invio dopo lo sblocco.' : 'Nuovo quaderno su ' + location.hostname + ': scegli la password.';
       if (vault) storeSiteMeta({...meta, pending:true, savedAt:Date.now()});
     }
   } catch (error) {
