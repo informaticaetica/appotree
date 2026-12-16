@@ -166,9 +166,9 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="share-backup" title="Backup cifrato da inviare a Drive, mail, AirDrop…">Condividi backup</button><button id="restore">Importa backup</button><button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button>
+    <button id="share-backup" title="Backup compresso e cifrato, con nome del primo ramo e data e ora">Invia backup per email</button><button id="restore">Importa backup</button><button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button>
     <details class="more"><summary>Altro</summary><div>
-      <button id="backup">Scarica backup cifrato</button><button id="archive-open" hidden>Backup e cestino</button>
+      <button id="backup">Scarica backup (compresso e cifrato)</button><button id="archive-open" hidden>Backup e cestino</button>
       <button id="drive-open">Backup Google Drive</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button>
       <button id="markdown">Esporta Markdown</button><button id="opml">Esporta OPML</button><button id="import-opml">Importa OPML</button>
       <button id="security-open">Sicurezza</button><button id="shortcuts">Scorciatoie</button>
@@ -264,7 +264,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <dt>Algoritmo</dt><dd>AES-256-GCM (Web Crypto API del browser). GCM rileva anche qualsiasi modifica al file cifrato.</dd>
     <dt>Chiave</dt><dd>Derivata dalla password con PBKDF2-HMAC-SHA-256, 600.000 iterazioni e sale casuale di 128 bit. La chiave non è esportabile e resta in memoria solo finché il quaderno è sbloccato.</dd>
     <dt>Ogni salvataggio</dt><dd>Usa un vettore di inizializzazione casuale di 96 bit.</dd>
-    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su Google Drive, su GitHub e sul sito, token di GitHub.</dd>
+    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup esportati o inviati per email (compressi con gzip e poi cifrati), backup su Google Drive, su GitHub e sul sito, token di GitHub.</dd>
     <dt>Non cifrati</dt><dd>Esportazioni Markdown e OPML (chiedono conferma), testo copiato negli appunti e quaderno condiviso online.</dd>
     <dt>Password</dt><dd>Non viene mai salvata né inviata. Se la dimentichi, le note non si possono recuperare.</dd>
   </dl>
@@ -451,7 +451,22 @@ async function unseal(data, password) {
   if (salt.length !== 16 || iv.length !== 12 || typeof data.content !== 'string') throw new Error('Formato non valido');
   const secret = await derive(password, salt);
   const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, secret, bytes(data.content));
-  return {secret,data:JSON.parse(decoder.decode(plain))};
+  const text = data.compression === 'gzip' ? await gunzip(plain) : decoder.decode(plain);
+  return {secret,data:JSON.parse(text)};
+}
+// Backup files are compressed with gzip and then encrypted: {version:2, compression:'gzip', salt, iv, content}.
+async function gzip(text) {
+  const stream = new Blob([encoder.encode(text)]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function gunzip(data) {
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+async function sealBackup(text, secret, salt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const content = await crypto.subtle.encrypt({name:'AES-GCM', iv}, secret, await gzip(text));
+  return {version:2, compression:'gzip', salt, iv:base64(iv), content:base64(content)};
 }
 function loadWorkspace(data) {
   notes = decode(data);
@@ -1241,11 +1256,11 @@ byId('remove').onclick = () => {
   openNote(note.parent ?? notes[0]?.id ?? null);
   (active() ? title : byId('first')).focus();
 };
-function downloadFile(content, type, extension) {
+function downloadFile(content, type, extension, name) {
   const link = document.createElement('a');
   const url = URL.createObjectURL(new Blob([content], {type}));
   link.href = url;
-  link.download = 'appotree-' + new Date().toISOString().slice(0,10) + extension;
+  link.download = name || 'appotree-' + new Date().toISOString().slice(0,10) + extension;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -2356,34 +2371,53 @@ byId('drive-restore').onclick = () => driveTask(async () => {
   return '';
 });
 setMarkdownMode(markdownMode);
+// Name: first branch of the tree + version (local date and time), e.g. «Progetti_2026-12-16_17-34.appo».
+function backupName() {
+  const first = notes.find(note => note.parent === null);
+  const title = (first?.title || 'Appotree').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+    .trim().replace(/\s+/g, '-').slice(0, 60) || 'Appotree';
+  const now = new Date(), two = value => String(value).padStart(2, '0');
+  return title + '_' + now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()) + '_' + two(now.getHours()) + '-' + two(now.getMinutes());
+}
+async function backupFile() {
+  if (!vaultKey || !vault) throw Error('Sblocca il quaderno prima del backup.');
+  return {name:backupName(), text:JSON.stringify(await sealBackup(JSON.stringify(snapshot()), vaultKey, vault.salt))};
+}
 byId('backup').onclick = async () => {
   try {
-    const data = JSON.stringify(snapshot(),null,2);
-    const backup = vaultKey ? JSON.stringify(await seal(data, vaultKey, vault.salt)) : data;
-    downloadFile(backup, 'application/json', '.json');
-  } catch {
-    alert('Impossibile esportare il backup.');
+    const {name, text} = await backupFile();
+    downloadFile(text, 'application/octet-stream', '', name + '.appo');
+  } catch (error) {
+    alert(error.message || 'Impossibile esportare il backup.');
   }
 };
-// Share the encrypted notebook through the system share sheet (Drive, mail, AirDrop, messages…).
-// Some browsers share only a few file types: try JSON, then plain text, then download the file.
+// Send the backup by email. Browsers cannot attach files to an email by themselves: where the system
+// share sheet exists (Mac, iPhone, Android, Windows) it opens with the file attached and Mail among the choices;
+// elsewhere the file is downloaded and a pre-filled email opens, ready for the attachment.
 byId('share-backup').onclick = async () => {
-  if (!vaultKey || !vault) { alert('Sblocca il quaderno prima di condividere il backup.'); return; }
   let backup;
-  try { backup = JSON.stringify(await seal(JSON.stringify(snapshot()), vaultKey, vault.salt)); }
-  catch { alert('Impossibile preparare il backup.'); return; }
-  const name = 'appotree-backup-' + new Date().toISOString().slice(0,10);
-  const files = [new File([backup], name + '.json', {type:'application/json'}), new File([backup], name + '.txt', {type:'text/plain'})];
-  const file = navigator.canShare && files.find(candidate => navigator.canShare({files:[candidate]}));
+  try { backup = await backupFile(); } catch (error) { alert(error.message || 'Impossibile preparare il backup.'); return; }
+  const {name, text} = backup;
+  const subject = 'Backup Appotree ' + name;
+  const body = 'Backup compresso e cifrato (AES-256-GCM) di Appotree: ' + name + '.appo\nSi apre solo con la password del quaderno, da «Importa backup».';
+  const files = [new File([text], name + '.appo', {type:'application/octet-stream'}), new File([text], name + '.json', {type:'application/json'}), new File([text], name + '.txt', {type:'text/plain'})];
+  const file = navigator.canShare && files.find(candidate => { try { return navigator.canShare({files:[candidate]}); } catch { return false; } });
   if (file) {
     try {
-      await navigator.share({files:[file], title:'Backup Appotree (cifrato)', text:'Backup cifrato di Appotree: si apre solo con la password del quaderno.'});
-      status.textContent = 'Backup cifrato condiviso.';
+      await navigator.share({files:[file], title:subject, text:body});
+      status.textContent = 'Backup ' + name + ' pronto per l’invio.';
       return;
     } catch (error) { if (error.name === 'AbortError') return; }
   }
-  downloadFile(backup, 'application/json', '-backup.json');
-  status.textContent = 'Condivisione non disponibile qui: backup cifrato scaricato.';
+  downloadFile(text, 'application/octet-stream', '', name + '.appo');
+  let address = localStorage.getItem('appotree-backup-mail') || '';
+  if (!address) {
+    address = (prompt('A quale indirizzo email vuoi inviare i backup?', '') || '').trim();
+    if (address) localStorage.setItem('appotree-backup-mail', address);
+  }
+  location.href = 'mailto:' + encodeURIComponent(address).replace('%40', '@') + '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body + '\n\nAllega il file ' + name + '.appo appena scaricato (cartella Download).');
+  status.textContent = 'Backup ' + name + '.appo scaricato: allegalo alla mail che si è aperta.';
 };
 document.addEventListener('click', event => {
   // Close the «Altro» menu after a choice or a click elsewhere.
