@@ -139,12 +139,13 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 .security-list{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
 .security-list dt{font-weight:650}.security-list dd{margin:0}
 #security{width:min(600px,calc(100% - 24px))}
-#github{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
+#github,#site-backup{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
 #github input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px}
-#github .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
-#github .github-actions{margin:14px 0}
+#github .check,#site-backup .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
+#github .github-actions,#site-backup .github-actions{margin:14px 0}
 #github .secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
-#github-status{color:#173b56;font-weight:600;min-height:1.4em}
+#site-backup select{display:block;width:100%;margin:4px 0 10px}
+#github-status,#site-status{color:#173b56;font-weight:600;min-height:1.4em}
 #password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 </style>
 </head>
@@ -154,7 +155,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="shortcuts">Scorciatoie</button>
+    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="site-open" hidden>Backup sul sito</button><button id="shortcuts">Scorciatoie</button>
     <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><input id="opml-file" type="file" accept=".opml,.xml" hidden>
     <button id="opml">Esporta OPML</button><button id="archive-open" hidden>Backup e cestino</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
@@ -236,7 +237,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   </form>
   <div id="password-start" hidden>
     <p>Hai già un quaderno cifrato?</p>
-    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button></div>
+    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button><button id="start-site" type="button" hidden>Ripristina dal sito</button></div>
   </div>
   <p class="security-note">Cifratura AES-256-GCM con chiave PBKDF2-SHA-256 (600.000 iterazioni). <button id="password-security" type="button" class="linklike">Dettagli</button></p>
 </dialog>
@@ -247,7 +248,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <dt>Algoritmo</dt><dd>AES-256-GCM (Web Crypto API del browser). GCM rileva anche qualsiasi modifica al file cifrato.</dd>
     <dt>Chiave</dt><dd>Derivata dalla password con PBKDF2-HMAC-SHA-256, 600.000 iterazioni e sale casuale di 128 bit. La chiave non è esportabile e resta in memoria solo finché il quaderno è sbloccato.</dd>
     <dt>Ogni salvataggio</dt><dd>Usa un vettore di inizializzazione casuale di 96 bit.</dd>
-    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su GitHub e token di GitHub.</dd>
+    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su GitHub e sul sito, token di GitHub.</dd>
     <dt>Non cifrati</dt><dd>Esportazioni Markdown e OPML (chiedono conferma), testo copiato negli appunti e quaderno condiviso online.</dd>
     <dt>Password</dt><dd>Non viene mai salvata né inviata. Se la dimentichi, le note non si possono recuperare.</dd>
   </dl>
@@ -273,6 +274,20 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="actions"><button id="github-load-versions" type="button">Aggiorna elenco</button><button id="github-restore-version" type="button">Ripristina questa versione</button></div>
   <p id="github-status" role="status"></p>
   <button id="github-close" type="button">Chiudi</button>
+</dialog>
+<dialog id="site-backup" aria-labelledby="site-title">
+  <h2 id="site-title">Backup su marcocostanzo.com</h2>
+  <p class="security-note">Sul sito va solo il quaderno già cifrato sul tuo dispositivo con AES-256-GCM: il server non conosce la password e non può leggere le note. Il servizio risponde solo a chi ha aperto questa pagina con la sua password.</p>
+  <label class="check"><input id="site-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti)</label>
+  <div class="actions github-actions">
+    <button id="site-save" type="button">Salva ora sul sito</button>
+    <button id="site-restore-last" type="button">Ripristina l’ultimo backup</button>
+  </div>
+  <label for="site-versions">Versioni salvate</label>
+  <select id="site-versions"><option value="">Premi «Aggiorna elenco»</option></select>
+  <div class="actions"><button id="site-load" type="button">Aggiorna elenco</button><button id="site-restore" type="button">Ripristina questa versione</button></div>
+  <p id="site-status" role="status"></p>
+  <button id="site-close" type="button">Chiudi</button>
 </dialog>
 <dialog id="keys" aria-labelledby="keys-title">
   <h2 id="keys-title">Scorciatoie</h2>
@@ -453,7 +468,7 @@ function save() {
       showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       confirmSaved(!!encrypted);
-      if (encrypted) scheduleGithubBackup();
+      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); }
       return true;
     } catch {
       showStorage('Locale · non salvato','error');
@@ -543,6 +558,7 @@ passwordDialog.onclose = () => {
 };
 byId('start-import').onclick = () => byId('restore').click();
 byId('start-github').onclick = () => { passwordDialog.close(); openGithub(); };
+byId('start-site').onclick = () => { passwordDialog.close(); openSiteBackup(); };
 byId('password-security').onclick = () => byId('security').showModal();
 byId('security-open').onclick = () => byId('security').showModal();
 byId('password-form').onsubmit = async event => {
@@ -1993,6 +2009,116 @@ byId('github-restore-version').onclick = () => githubTask(async () => {
   const ref = byId('github-versions').value;
   if (!ref) throw Error('Scegli prima una versione dall’elenco.');
   await restoreFromGithub(ref);
+  return '';
+});
+// --- Encrypted backup on marcocostanzo.com -------------------------------------
+// Served by the WordPress snippet appotree-site-backup.php. The page that hosts Appotree is
+// password protected: its WordPress cookie is what opens the service. Only the sealed notebook is sent.
+const siteBackup = window.origin === 'https://marcocostanzo.com';
+const siteEndpoint = 'https://marcocostanzo.com/wp-json/appotree/v1/vault';
+const siteDialog = byId('site-backup');
+const siteStatus = byId('site-status');
+const siteKey = 'appotree-site-v1';
+let siteBusy = false;
+let siteTimer = null;
+function siteConfig() {
+  try { return JSON.parse(localStorage.getItem(siteKey)) || {}; } catch { return {}; }
+}
+function storeSiteConfig(config) {
+  try { localStorage.setItem(siteKey, JSON.stringify(config)); } catch {}
+}
+async function siteRequest(payload) {
+  const response = await fetch(siteEndpoint, {method:'POST', credentials:'same-origin', cache:'no-store',
+    headers:{'Content-Type':'application/json', 'X-Appotree':'1'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(30000)});
+  if (!response.ok) throw Error(
+    response.status === 404 ? (payload.op === 'read' ? 'Backup non trovato sul sito.' : 'Il servizio di backup non è attivo sul sito.') :
+    response.status === 401 || response.status === 403 ? 'Accesso negato: ricarica la pagina e inserisci la password della pagina.' :
+    response.status === 413 ? 'Quaderno troppo grande per il backup sul sito.' :
+    'Il sito non risponde (errore ' + response.status + ').');
+  return response.json();
+}
+async function uploadToSite() {
+  if (shared) throw Error('Il backup sul sito è disponibile per il quaderno personale.');
+  if (!vault || !vaultKey) throw Error('Sblocca il quaderno prima del backup.');
+  if (!await pendingSave) throw Error('Il salvataggio locale non è riuscito.');
+  const {version, salt, iv, content} = JSON.parse(JSON.stringify(vault));
+  if (version !== 2 || !content) throw Error('Il quaderno non è cifrato: backup annullato.');
+  await siteRequest({op:'save', vault:{version, salt, iv, content}});
+  const config = siteConfig();
+  config.last = Date.now();
+  storeSiteConfig(config);
+  return 'Backup cifrato salvato sul sito alle ' + githubClock.format(new Date()) + '.';
+}
+function scheduleSiteBackup() {
+  const config = siteConfig();
+  if (!siteBackup || !config.auto || !vaultKey || shared || siteTimer) return;
+  const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
+  siteTimer = setTimeout(async () => {
+    siteTimer = null;
+    if (siteBusy || !vaultKey) return;
+    siteBusy = true;
+    try { status.textContent = await uploadToSite(); }
+    catch (error) { status.textContent = 'Backup sul sito non riuscito: ' + error.message; }
+    finally { siteBusy = false; }
+  }, wait);
+}
+async function restoreFromSite(id) {
+  const data = (await siteRequest({op:'read', id})).vault;
+  if (data?.version !== 2 || !data.content) throw Error('Il backup sul sito non è un quaderno cifrato di Appotree.');
+  siteDialog.close();
+  importVault = data;
+  passwordPrompt('import');
+  importVault = data;
+}
+async function siteTask(task) {
+  if (siteBusy) return;
+  siteBusy = true;
+  const controls = siteDialog.querySelectorAll('button,input,select');
+  controls.forEach(control => control.disabled = true);
+  siteStatus.textContent = 'Operazione in corso…';
+  try { siteStatus.textContent = await task() || ''; }
+  catch (error) { siteStatus.textContent = error.message; }
+  finally { siteBusy = false; controls.forEach(control => control.disabled = false); byId('site-save').disabled = !vaultKey || shared; }
+}
+function openSiteBackup() {
+  if (!siteBackup || shared || siteDialog.open) return;
+  const config = siteConfig();
+  byId('site-auto').checked = !!config.auto;
+  siteStatus.textContent = config.last ? 'Ultimo backup da questo dispositivo: ' + githubClock.format(new Date(config.last)) + '.' : '';
+  byId('site-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
+  byId('site-save').disabled = !vaultKey;
+  siteDialog.showModal();
+}
+if (siteBackup) {
+  // On the site the backup goes there: the GitHub option stays available elsewhere.
+  byId('site-open').hidden = byId('start-site').hidden = false;
+  byId('github-open').hidden = byId('start-github').hidden = true;
+}
+byId('site-open').onclick = openSiteBackup;
+byId('site-close').onclick = () => siteDialog.close();
+siteDialog.oncancel = event => { if (siteBusy) event.preventDefault(); };
+siteDialog.onclose = () => { if (!passwordDialog.open) setTimeout(requireProtection, 0); };
+byId('site-auto').onchange = () => {
+  const config = siteConfig();
+  config.auto = byId('site-auto').checked;
+  storeSiteConfig(config);
+  siteStatus.textContent = config.auto ? 'Backup automatico attivo su questo dispositivo.' : 'Backup automatico disattivato.';
+  scheduleSiteBackup();
+};
+byId('site-save').onclick = () => siteTask(uploadToSite);
+byId('site-restore-last').onclick = () => siteTask(async () => { await restoreFromSite(''); return ''; });
+byId('site-load').onclick = () => siteTask(async () => {
+  const {versions} = await siteRequest({op:'list'});
+  const select = byId('site-versions');
+  select.replaceChildren();
+  for (const version of versions) select.add(new Option(githubClock.format(new Date(version.time * 1000)), version.id));
+  if (!versions.length) select.add(new Option('Nessun backup ancora', ''));
+  return versions.length ? versions.length + ' versioni sul sito.' : '';
+});
+byId('site-restore').onclick = () => siteTask(async () => {
+  const id = byId('site-versions').value;
+  if (!id) throw Error('Scegli prima una versione dall’elenco.');
+  await restoreFromSite(id);
   return '';
 });
 setMarkdownMode(markdownMode);
