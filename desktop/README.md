@@ -1,8 +1,8 @@
-# Appotree Desktop 1.2.0
+# Appotree Desktop 1.3.2
 
 Crea un progetto con + APPO. Inserisci il nome per ottenere Aspirazione, Problema, Progetto con Azioni e Scadenze, Opportunità e Diario dei progressi. Scrivi [[Titolo]] o scegli [[ Link ]]. Apri la destinazione dalla barra sopra il testo. Con più titoli uguali scegli il percorso. Dopo una rinomina aggiorna i riferimenti testuali. Trascina la maniglia ⠿ sul centro di una riga per annidare o sui bordi per riordinare. Azzera la ricerca prima di spostare un ramo.
 
-Windows 11 x64 e macOS 14+. Il quaderno personale funziona offline. Condiviso apre la pagina protetta nel browser. Per trasferire note fra dispositivi usa Esporta backup e Importa backup. Importare un backup sostituisce il quaderno attuale dopo la conferma.
+Windows 11 x64 e macOS 14+. Il quaderno personale funziona offline. Condiviso apre la pagina protetta nel browser. Per trasferire note fra dispositivi usa **Invia backup per email**: il file .appo è compresso, cifrato con la password del quaderno e prende il nome dal primo ramo con data e ora. Su Mac si apre una nuova email di Mail con il file allegato; su Windows il file viene salvato, mostrato in Esplora file e si apre una email da completare con l’allegato. Lo apri su un altro dispositivo con Importa backup. I link nelle note si aprono nel browser. Importare un backup sostituisce il quaderno attuale dopo la conferma.
 
 ## Importazione OPML
 

@@ -113,7 +113,8 @@ sealed class NotebookWindow : Form
         }
         File.Move(tmp,file,true);
     }
-    object Dispatch(string action,string text,string filename)
+    FormWindowState previousState=FormWindowState.Normal;
+    object Dispatch(string action,string text,string filename,string subject="",string body="")
     {
         switch(action){
             case "load":var value=ReadBook();loaded=true;return value;
@@ -125,14 +126,41 @@ sealed class NotebookWindow : Form
             case "importOpml":
                 using(var outline=new OpenFileDialog{Filter="Outline OPML|*.opml;*.xml",CheckFileExists=true})
                     return outline.ShowDialog(this)==DialogResult.OK?File.ReadAllText(outline.FileName,new System.Text.UTF8Encoding(false,true)):false;
+            case "importMarkdown":
+                using(var markdown=new OpenFileDialog{Filter="Markdown|*.md;*.markdown;*.txt",CheckFileExists=true})
+                    return markdown.ShowDialog(this)==DialogResult.OK?File.ReadAllText(markdown.FileName,new System.Text.UTF8Encoding(false,true)):false;
             case "import":
-                using(var open=new OpenFileDialog{Filter="Backup JSON|*.json",CheckFileExists=true})
+                using(var open=new OpenFileDialog{Filter="Backup Appotree|*.appo;*.json;*.txt",CheckFileExists=true})
                     return open.ShowDialog(this)==DialogResult.OK?Validate(File.ReadAllText(open.FileName)):false;
             case "export":
                 using(var save=new SaveFileDialog{FileName=Path.GetFileName(filename),OverwritePrompt=true,DefaultExt=Path.GetExtension(filename).TrimStart('.')}) {
                     if(save.ShowDialog(this)!=DialogResult.OK)return false;
                     File.WriteAllText(save.FileName,text);return true;
                 }
+            case "mailBackup":
+                // Windows has no standard way to attach a file to a new email: save the backup,
+                // show it in Explorer and open a pre-filled email to attach it to.
+                using(var save=new SaveFileDialog{FileName=Path.GetFileName(filename),OverwritePrompt=true,DefaultExt="appo",Filter="Backup Appotree|*.appo"}) {
+                    if(save.ShowDialog(this)!=DialogResult.OK)return false;
+                    File.WriteAllText(save.FileName,text);
+                    Process.Start(new ProcessStartInfo("explorer.exe","/select,\""+save.FileName+"\""){UseShellExecute=true});
+                    Browse("mailto:?subject="+Uri.EscapeDataString(subject)+"&body="+Uri.EscapeDataString(body+"\n\nAllega il file "+Path.GetFileName(save.FileName)+"."));
+                    return "saved";
+                }
+            case "fullscreen":
+                if(FormBorderStyle==FormBorderStyle.None){
+                    FormBorderStyle=FormBorderStyle.Sizable;
+                    WindowState=previousState;
+                    return false;
+                }
+                previousState=WindowState;
+                WindowState=FormWindowState.Normal;
+                FormBorderStyle=FormBorderStyle.None;
+                WindowState=FormWindowState.Maximized;
+                return true;
+            case "openLink":
+                if(!Uri.TryCreate(text,UriKind.Absolute,out var link) || (link.Scheme!="http" && link.Scheme!="https"))throw new InvalidDataException("Link non valido");
+                Browse(link.AbsoluteUri);return true;
             case "ready":
                 ready=true;
                 if(test)BeginInvoke(new Action(Smoke));
@@ -152,7 +180,8 @@ sealed class NotebookWindow : Form
             var req=doc.RootElement;
             id=req.GetProperty("id").GetInt32();
             string Field(string key)=>req.GetProperty(key).GetString()??"";
-            result=Dispatch(Field("action"),Field("text"),Field("filename"));
+            string Optional(string key)=>req.TryGetProperty(key,out var v)?v.GetString()??"":"";
+            result=Dispatch(Field("action"),Field("text"),Field("filename"),Optional("subject"),Optional("body"));
         }catch(Exception ex){error=ex.Message;}
         view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new{id,result,error}));
     }
@@ -183,7 +212,7 @@ sealed class NotebookWindow : Form
         if(closing)return;
         closing=true;
         try{
-            string state=await view.CoreWebView2.ExecuteScriptAsync("window.flushNotebook && !document.querySelector('dialog[open]') ? (window.flushNotebook(),true) : false");
+            string state=await view.CoreWebView2.ExecuteScriptAsync("window.flushNotebook && window.canCloseNotebook() ? (window.flushNotebook(),true) : false");
             if(state!="true"){closing=false;MessageBox.Show("Chiudi la finestra di dialogo prima di uscire.");return;}
             await Task.Delay(10000);
             if(!IsDisposed && closing)Finish(false);

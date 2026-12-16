@@ -89,12 +89,14 @@ struct Notebook {
             case "save" where ready:
                 try book.save(text)
                 replyHandler(true,nil)
-            case "import", "importOpml":
+            case "import", "importOpml", "importMarkdown":
                 let panel=NSOpenPanel()
                 if action == "importOpml" {
                     panel.allowedContentTypes = [UTType(filenameExtension: "opml"), .xml].compactMap { $0 }
+                } else if action == "importMarkdown" {
+                    panel.allowedContentTypes = [UTType(filenameExtension: "md"), UTType(filenameExtension: "markdown"), .plainText].compactMap { $0 }
                 } else {
-                    panel.allowedContentTypes = [.json]
+                    panel.allowedContentTypes = [UTType(filenameExtension: "appo", conformingTo: .data), .json, .plainText].compactMap { $0 }
                 }
                 guard panel.runModal() == .OK, let url=panel.url else {replyHandler(false,nil);return}
                 let content=try String(contentsOf:url,encoding:.utf8)
@@ -115,6 +117,37 @@ struct Notebook {
             case "copy":
                 NSPasteboard.general.clearContents()
                 replyHandler(NSPasteboard.general.setString(text,forType:.string),nil)
+            case "mailBackup":
+                // Opens a new Mail message with the encrypted backup attached.
+                let name=(args["filename"] ?? "Appotree.appo").replacingOccurrences(of:"/",with:"-")
+                let dir=FileManager.default.temporaryDirectory.appendingPathComponent("Appotree backup",isDirectory:true)
+                try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+                let file=dir.appendingPathComponent(name)
+                try text.write(to:file,atomically:true,encoding:.utf8)
+                let body=args["body"] ?? ""
+                if let mail=NSSharingService(named:.composeEmail), mail.canPerform(withItems:[body,file]) {
+                    mail.subject=args["subject"] ?? "Backup Appotree"
+                    mail.perform(withItems:[body,file])
+                    replyHandler("sent",nil)
+                } else {
+                    let panel=NSSavePanel()
+                    panel.nameFieldStringValue=name
+                    guard panel.runModal() == .OK, let url=panel.url else {replyHandler(false,nil);return}
+                    try text.write(to:url,atomically:true,encoding:.utf8)
+                    var mailto=URLComponents(string:"mailto:")!
+                    mailto.queryItems=[URLQueryItem(name:"subject",value:args["subject"] ?? ""),URLQueryItem(name:"body",value:body+"\n\nAllega il file "+url.lastPathComponent+".")]
+                    if let link=mailto.url {NSWorkspace.shared.open(link)}
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                    replyHandler("saved",nil)
+                }
+            case "fullscreen":
+                let entering = !window.styleMask.contains(.fullScreen)
+                window.collectionBehavior.insert(.fullScreenPrimary)
+                window.toggleFullScreen(nil)
+                replyHandler(entering,nil)
+            case "openLink":
+                guard let url=URL(string:text), ["http","https"].contains(url.scheme?.lowercased() ?? "") else {replyHandler(nil,"Link non valido");return}
+                replyHandler(NSWorkspace.shared.open(url),nil)
             case "online":
                 replyHandler(NSWorkspace.shared.open(URL(string:"https://lucilio.it/marco/")!),nil)
             default:replyHandler(nil,"Operazione non disponibile")

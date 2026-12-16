@@ -2,6 +2,45 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.4.1 · Appotree web + plugin WordPress · 16 dicembre 2026
+
+- Installazioni anche su digireale.com: l'app usa l'archivio del sito che la ospita.
+- Nuovo plugin WordPress "Appotree" (cartella wordpress-plugin/appotree): archivio dei quaderni e shortcode [appotree] per creare un'installazione in una pagina protetta da password, senza WPCode.
+
+## 1.4.0 · Appotree web · 16 dicembre 2026
+
+- Installazioni sul sito: una pagina di marcocostanzo.com protetta da password (per esempio /ae) apre e salva il quaderno nel proprio archivio sul sito. Ogni pagina ha un archivio separato; il quaderno resta cifrato nel browser con la password del quaderno.
+- Salvataggio automatico sul sito pochi secondi dopo ogni modifica; se il sito non risponde l'app continua con la copia locale e riprova da sola. Le versioni a meno di 10 minuti l'una dall'altra vengono unite e se ne conservano 60 ("Versioni sul sito" in Altro).
+- Modulo sul sito aggiornato: appotree-site-backup.php 1.1.0.
+
+## 1.3.2 · Appotree web e desktop · 16 dicembre 2026
+
+- Tema scuro per scrivere: pulsante ☾ Scuro / ☀ Chiaro in alto accanto a Focus (sul telefono in Altro). La scelta resta salvata sul dispositivo e vale anche in modalità Focus.
+
+## 1.3.1 · Appotree web e desktop · 16 dicembre 2026
+
+- Diventano link anche gli indirizzi scritti senza www, come miglioramento.com o lucilio.it/marco (non gli indirizzi email).
+- Barra in alto: Invia backup per email, Schermo intero, Google Drive (solo web), OPML in, OPML out e Altro. Importa backup e Blocca sono ora in Altro.
+
+## 1.3.0 · Appotree Desktop (Mac e Windows) · 16 dicembre 2026
+
+- Stessa grafica blu notte e oro della versione web, con logo APPO incluso nell'app (funziona anche offline).
+- **Invia backup per email**: file .appo compresso e cifrato, chiamato come il primo ramo con data e ora. Su Mac si apre una nuova email di Mail con il file allegato; su Windows il file viene salvato, mostrato in Esplora file e si apre una email da completare.
+- Importa backup accetta i file .appo (e ancora .json).
+- Link cliccabili nelle note: si aprono nel browser predefinito.
+- Pulsante Focus e nome della nota aperta sempre in alto; interfaccia compatta quando la finestra è stretta.
+- Il backup su Google Drive resta solo nella versione web, perché richiede l'indirizzo del sito.
+
+## 1.3.0 · Appotree portatile (appotree.html) · 16 dicembre 2026
+
+- Grafica più semplice in blu notte con il logo APPO. In alto restano Focus, Invia backup per email, Importa backup e Blocca; le altre funzioni sono nel menu **Altro**.
+- In alto è sempre in evidenza il nome della nota aperta, anche nella scheda del browser.
+- Pulsante **◎ Focus** sempre visibile nella barra in alto.
+- Gli indirizzi web scritti o incollati in una nota (`https://…`, `www.…`) diventano link cliccabili. Alt + clic per modificarne il testo.
+- **Invia backup per email**: backup compresso (gzip) e cifrato (AES-256-GCM), con nome del primo ramo seguito da data e ora (`.appo`).
+- Password obbligatoria per aprire il quaderno e scheda **Sicurezza** con la cifratura usata.
+- Markdown nelle note, importazione di file `.md` e modalità focus.
+
 ## 1.2.0
 
 - Scrivi `[[Titolo]]` per collegare una nota. Se il titolo compare più volte, scegli il percorso. Dopo una rinomina correggi i riferimenti nel testo.
