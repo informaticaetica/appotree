@@ -89,7 +89,7 @@ kbd{padding:0 4px;border:1px solid var(--line);border-radius:3px;background:var(
 #storage-state[data-tone="online"]{background:#cbf5df;color:#104631}
 #storage-state[data-tone="pending"]{background:#fff0c1;color:#604300}
 #storage-state[data-tone="error"]{background:#ffe0dc;color:#842515}
-@media(max-width:680px),(max-width:950px) and (pointer:coarse){body{height:auto}.layout{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
+@media(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none){body{height:auto}.layout{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--tree-height,clamp(240px,42dvh,420px)) 32px minmax(360px,1fr) auto;gap:0;height:auto;min-height:75dvh}.layout>aside,.layout>#divider{grid-row:auto}.note-actions button{min-height:44px}.note-actions #copy-note{flex:1}.note-actions #action-result{width:100%}.layout #divider{display:grid;place-items:center;cursor:row-resize;background:transparent}.layout #divider::after{content:"";width:54px;height:5px;border-radius:4px;background:#627f97}.layout #divider:focus-visible{outline:2px solid var(--accent)}.tree-help{display:none}.doc{height:auto;min-height:360px}.editor{min-height:150px;max-height:58dvh}.footer{position:sticky;bottom:0}.navhead{flex-wrap:wrap}.meta{display:block}.toolbar{gap:2px}.editor{padding:9px}.title{font-size:1rem}.footer{flex-wrap:wrap}}
 .navhead{flex-wrap:wrap;gap:4px}
 #add-appo,#add-link{font-weight:600;white-space:nowrap;color:#075b50;background:#e2f6ef;border:1px solid #89cdb9;border-radius:5px;padding:4px 7px}
 .note-links:empty{display:none}
@@ -552,7 +552,7 @@ function rowButton(label, action, className) {
 }
 const divider = byId('divider');
 const layout = divider.parentElement;
-const stacked = matchMedia('(max-width:680px),(max-width:950px) and (pointer:coarse)');
+const stacked = matchMedia('(max-width:520px),(max-width:950px) and (pointer:coarse) and (hover:none)');
 let treeWidth = 24, treeHeight;
 function resizeTree(value) {
   const verticalStack = stacked.matches;
