@@ -15,7 +15,8 @@ Download and extract the source archive or clone this repository. Open `appotree
 - Write with Markdown: shortcuts while typing, or a Markdown view of the whole note.
 - Import a .md file into the open note, replacing or appending to its text.
 - Focus mode hides everything except the note you are writing.
-- Store the notebook locally with optional password-based encryption.
+- Always encrypted with your password (AES-256-GCM, key from PBKDF2-HMAC-SHA-256 with 600,000 iterations); the password is required at every opening.
+- Encrypted backup to a private GitHub repository, with version history and one-click restore.
 - Import OPML trees alongside existing notes in your personal notebook.
 - Back up and restore JSON, or export the whole outline to Markdown or OPML 2.0.
 

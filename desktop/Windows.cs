@@ -186,7 +186,7 @@ sealed class NotebookWindow : Form
         if(closing)return;
         closing=true;
         try{
-            string state=await view.CoreWebView2.ExecuteScriptAsync("window.flushNotebook && !document.querySelector('dialog[open]') ? (window.flushNotebook(),true) : false");
+            string state=await view.CoreWebView2.ExecuteScriptAsync("window.flushNotebook && window.canCloseNotebook() ? (window.flushNotebook(),true) : false");
             if(state!="true"){closing=false;MessageBox.Show("Chiudi la finestra di dialogo prima di uscire.");return;}
             await Task.Delay(10000);
             if(!IsDisposed && closing)Finish(false);

@@ -134,6 +134,17 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 #focus-exit{position:fixed;top:10px;right:12px;z-index:5;opacity:.3;transition:opacity .2s}
 #focus-exit:hover,#focus-exit:focus-visible{opacity:1}
 @media(prefers-reduced-motion:reduce){#focus-exit{transition:none}}
+.security-note{font-size:.85rem;color:var(--dim);line-height:1.45}
+.linklike{border:0;background:none;box-shadow:none;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit}
+.security-list{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
+.security-list dt{font-weight:650}.security-list dd{margin:0}
+#security{width:min(600px,calc(100% - 24px))}
+#github{width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto}
+#github input:not([type=checkbox]){display:block;width:100%;margin:4px 0 10px;padding:6px;border:1px solid var(--line);border-radius:2px}
+#github .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 12px}
+#github .github-actions{margin:14px 0}
+#github-status{color:#173b56;font-weight:600;min-height:1.4em}
+#password-start{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 </style>
 </head>
 <body>
@@ -142,7 +153,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
-    <button id="protect">Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="shortcuts">Scorciatoie</button>
+    <button id="protect" hidden>Proteggi con password</button><button id="lock" hidden>Blocca</button><button id="security-open">Sicurezza</button><button id="github-open">Backup GitHub</button><button id="shortcuts">Scorciatoie</button>
     <button id="markdown">Esporta Markdown</button><button id="import-opml">Importa OPML</button><input id="opml-file" type="file" accept=".opml,.xml" hidden>
     <button id="opml">Esporta OPML</button><button id="archive-open" hidden>Backup e cestino</button><button id="backup">Esporta backup</button><button id="restore">Importa backup</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
@@ -222,6 +233,45 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
     <div class="actions"><button id="password-submit" type="submit">Continua</button>
     <button id="password-cancel" type="button">Annulla</button></div>
   </form>
+  <div id="password-start" hidden>
+    <p>Hai già un quaderno cifrato?</p>
+    <div class="actions"><button id="start-import" type="button">Importa un file di backup</button><button id="start-github" type="button">Ripristina da GitHub</button></div>
+  </div>
+  <p class="security-note">Cifratura AES-256-GCM con chiave PBKDF2-SHA-256 (600.000 iterazioni). <button id="password-security" type="button" class="linklike">Dettagli</button></p>
+</dialog>
+<dialog id="security" aria-labelledby="security-title">
+  <h2 id="security-title">Sicurezza e cifratura</h2>
+  <p>Appotree apre il quaderno solo con la tua password. Le note sono cifrate sul dispositivo prima di essere salvate o inviate.</p>
+  <dl class="security-list">
+    <dt>Algoritmo</dt><dd>AES-256-GCM (Web Crypto API del browser). GCM rileva anche qualsiasi modifica al file cifrato.</dd>
+    <dt>Chiave</dt><dd>Derivata dalla password con PBKDF2-HMAC-SHA-256, 600.000 iterazioni e sale casuale di 128 bit. La chiave non è esportabile e resta in memoria solo finché il quaderno è sbloccato.</dd>
+    <dt>Ogni salvataggio</dt><dd>Usa un vettore di inizializzazione casuale di 96 bit.</dd>
+    <dt>Cifrati</dt><dd>Titoli, testi e struttura del quaderno locale, backup JSON esportati, backup su GitHub e token di GitHub.</dd>
+    <dt>Non cifrati</dt><dd>Esportazioni Markdown e OPML (chiedono conferma), testo copiato negli appunti e quaderno condiviso online.</dd>
+    <dt>Password</dt><dd>Non viene mai salvata né inviata. Se la dimentichi, le note non si possono recuperare.</dd>
+  </dl>
+  <form method="dialog"><button>Chiudi</button></form>
+</dialog>
+<dialog id="github" aria-labelledby="github-title">
+  <h2 id="github-title">Backup su GitHub</h2>
+  <p class="security-note">Su GitHub va solo il quaderno già cifrato con la tua password. Usa un repository <strong>privato</strong> e un token <em>fine-grained</em> limitato a quel repository, con il solo permesso <em>Contents: Read and write</em>.</p>
+  <form id="github-form">
+    <label for="github-repo">Repository</label>
+    <input id="github-repo" required placeholder="utente/appotree-backup" pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" autocomplete="off" spellcheck="false">
+    <label for="github-token">Token di accesso</label>
+    <input id="github-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+    <label class="check"><input id="github-auto" type="checkbox"> Backup automatico dopo le modifiche (al massimo ogni 30 minuti)</label>
+    <div class="actions"><button type="submit">Salva impostazioni</button><button id="github-forget" type="button">Dimentica token</button></div>
+  </form>
+  <div class="actions github-actions">
+    <button id="github-backup" type="button">Salva ora su GitHub</button>
+    <button id="github-restore" type="button">Ripristina l’ultimo backup</button>
+  </div>
+  <label for="github-versions">Versioni precedenti</label>
+  <select id="github-versions"><option value="">Carica l’elenco…</option></select>
+  <div class="actions"><button id="github-load-versions" type="button">Aggiorna elenco</button><button id="github-restore-version" type="button">Ripristina questa versione</button></div>
+  <p id="github-status" role="status"></p>
+  <button id="github-close" type="button">Chiudi</button>
 </dialog>
 <dialog id="keys" aria-labelledby="keys-title">
   <h2 id="keys-title">Scorciatoie</h2>
@@ -402,6 +452,7 @@ function save() {
       showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       confirmSaved(!!encrypted);
+      if (encrypted) scheduleGithubBackup();
       return true;
     } catch {
       showStorage('Locale · non salvato','error');
@@ -427,20 +478,30 @@ function passwordPrompt(mode) {
   const unlocking = mode === 'unlock';
   const password = byId('password');
   byId('password-form').reset();
-  byId('password-title').textContent = enabling ? 'Proteggi il quaderno' : unlocking ? 'Sblocca il quaderno' : 'Sblocca il backup';
-  byId('password-help').textContent = enabling ? 'Usa almeno 8 caratteri. Conserva la password: serve anche per recuperare i backup cifrati.' :
+  const gate = enabling && mustProtect();
+  byId('password-title').textContent = gate ? 'Scegli la password del quaderno' : enabling ? 'Proteggi il quaderno' : unlocking ? 'Sblocca il quaderno' : 'Sblocca il backup';
+  byId('password-help').textContent = gate ? 'Appotree cifra sempre le note e chiede la password a ogni apertura. Usa almeno 8 caratteri e conservala: senza password le note non si possono recuperare.' :
+    enabling ? 'Usa almeno 8 caratteri. Conserva la password: serve anche per recuperare i backup cifrati.' :
     'Inserisci la password usata per la cifratura.';
+  byId('password-start').hidden = !gate;
   byId('password-error').textContent = '';
   byId('confirm-wrap').hidden = !enabling;
   byId('password-confirm').required = enabling;
-  byId('password-cancel').hidden = unlocking;
+  byId('password-cancel').hidden = unlocking || gate;
   password.minLength = enabling ? 8 : 0;
   password.autocomplete = enabling ? 'new-password' : 'current-password';
   if (!passwordDialog.open) passwordDialog.showModal();
   password.focus();
 }
+// The notebook is always encrypted: a missing password is asked for at start.
+function mustProtect() {
+  return !vault && !shared && !storageIssue;
+}
+function requireProtection() {
+  if (mustProtect() && !document.querySelector('dialog[open]')) passwordPrompt('enable');
+}
 function updateProtection() {
-  byId('protect').hidden = !!vault;
+  byId('protect').hidden = true;
   byId('lock').hidden = !vault;
 }
 async function lockWorkspace() {
@@ -453,6 +514,7 @@ async function lockWorkspace() {
       return;
     }
     vaultKey = null;
+    forgetGithubTokenInMemory();
     searchCache = new WeakMap();
     notes = [];
     current = null;
@@ -471,12 +533,17 @@ byId('protect').onclick = () => passwordPrompt('enable');
 byId('lock').onclick = lockWorkspace;
 byId('password-cancel').onclick = () => passwordDialog.close();
 passwordDialog.oncancel = event => {
-  if (passwordMode === 'unlock' || working) event.preventDefault();
+  if (passwordMode === 'unlock' || working || (passwordMode === 'enable' && mustProtect())) event.preventDefault();
 };
 passwordDialog.onclose = () => {
   byId('password-form').reset();
   importVault = null;
+  setTimeout(requireProtection, 0);
 };
+byId('start-import').onclick = () => byId('restore').click();
+byId('start-github').onclick = () => { passwordDialog.close(); openGithub(); };
+byId('password-security').onclick = () => byId('security').showModal();
+byId('security-open').onclick = () => byId('security').showModal();
 byId('password-form').onsubmit = async event => {
   event.preventDefault();
   if (working) return;
@@ -517,6 +584,7 @@ byId('password-form').onsubmit = async event => {
     updateProtection();
     render();
     passwordDialog.close();
+    githubKeyChanged();
   } catch {
     error.textContent = mode === 'enable' ? 'Cifratura non disponibile o salvataggio locale fallito.' :
       'Impossibile aprire il quaderno. Verifica la password e il file.';
@@ -1737,6 +1805,189 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   setFocusMode(false);
 });
+// --- Encrypted backup on GitHub ----------------------------------------------
+// Only the sealed notebook (the same JSON kept on this device) is uploaded.
+// The token is stored sealed with the notebook key and kept in memory while unlocked.
+const githubDialog = byId('github');
+const githubStatus = byId('github-status');
+const githubKey = 'appotree-github-v1';
+const githubFile = 'appotree/quaderno.json';
+let githubToken = '';
+let githubBusy = false;
+let githubTimer = null;
+function githubConfig() {
+  try { return JSON.parse(localStorage.getItem(githubKey)) || {}; } catch { return {}; }
+}
+function storeGithubConfig(config) {
+  try { localStorage.setItem(githubKey, JSON.stringify(config)); } catch {}
+}
+async function openSealedText(data, secret) {
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(data.iv)}, secret, bytes(data.content));
+  return decoder.decode(plain);
+}
+async function currentGithubToken() {
+  if (githubToken) return githubToken;
+  const sealed = githubConfig().token;
+  if (!sealed || !vaultKey) return '';
+  try { githubToken = await openSealedText(sealed, vaultKey); } catch { githubToken = ''; }
+  return githubToken;
+}
+// Called when the notebook key appears or changes (new password, unlock, restore).
+async function githubKeyChanged() {
+  const config = githubConfig();
+  if (!vaultKey) return;
+  if (githubToken) {
+    try { config.token = await seal(githubToken, vaultKey, vault.salt); storeGithubConfig(config); } catch {}
+  } else {
+    await currentGithubToken();
+  }
+}
+function forgetGithubTokenInMemory() {
+  githubToken = '';
+  clearTimeout(githubTimer);
+  githubTimer = null;
+}
+async function githubRequest(path, {method = 'GET', body, raw = false, missingOk = false} = {}) {
+  const repo = githubConfig().repo;
+  const token = await currentGithubToken();
+  if (!repo || !token) throw Error('Inserisci repository e token, poi salva le impostazioni.');
+  const response = await fetch('https://api.github.com/repos/' + repo + path, {
+    method, cache:'no-store', signal:AbortSignal.timeout(30000),
+    headers:{
+      'Accept': raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? {'Content-Type':'application/json'} : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (response.status === 404 && missingOk) return null;
+  if (!response.ok) {
+    throw Error(response.status === 401 ? 'Token non valido o scaduto.' :
+      response.status === 403 ? 'Il token non ha il permesso Contents (lettura e scrittura) su questo repository, oppure GitHub ha limitato le richieste.' :
+      response.status === 404 ? 'Repository o backup non trovato. Controlla il nome del repository e i permessi del token.' :
+      response.status === 409 || response.status === 422 ? 'Il backup è cambiato nel frattempo. Riprova.' :
+      'GitHub non risponde (errore ' + response.status + ').');
+  }
+  return raw ? response.text() : response.json();
+}
+const githubClock = new Intl.DateTimeFormat('it-IT', {dateStyle:'short', timeStyle:'short'});
+async function uploadToGithub() {
+  if (shared) throw Error('Il backup su GitHub è disponibile per il quaderno personale.');
+  if (!vault || !vaultKey) throw Error('Sblocca il quaderno prima del backup.');
+  if (!await pendingSave) throw Error('Il salvataggio locale non è riuscito.');
+  const body = JSON.stringify(vault);
+  if (!vault.content || JSON.parse(body).version !== 2) throw Error('Il quaderno non è cifrato: backup annullato.');
+  const existing = await githubRequest('/contents/' + githubFile, {missingOk:true});
+  await githubRequest('/contents/' + githubFile, {method:'PUT', body:{
+    message:'Backup Appotree ' + new Date().toISOString(),
+    content:btoa(body),
+    ...(existing?.sha ? {sha:existing.sha} : {})
+  }});
+  const config = githubConfig();
+  config.last = Date.now();
+  storeGithubConfig(config);
+  return 'Backup cifrato salvato su GitHub alle ' + githubClock.format(new Date()) + '.';
+}
+function scheduleGithubBackup() {
+  const config = githubConfig();
+  if (!config.auto || !config.repo || !config.token || !vaultKey || shared || githubTimer) return;
+  const wait = Math.max(60000, (config.last || 0) + 30 * 60000 - Date.now());
+  githubTimer = setTimeout(async () => {
+    githubTimer = null;
+    if (githubBusy || !vaultKey) return;
+    githubBusy = true;
+    try { status.textContent = await uploadToGithub(); }
+    catch (error) { status.textContent = 'Backup GitHub non riuscito: ' + error.message; }
+    finally { githubBusy = false; }
+  }, wait);
+}
+async function restoreFromGithub(ref) {
+  const text = await githubRequest('/contents/' + githubFile + (ref ? '?ref=' + encodeURIComponent(ref) : ''), {raw:true});
+  let data;
+  try { data = JSON.parse(text); } catch { throw Error('Il file su GitHub non è un backup di Appotree.'); }
+  if (data?.version !== 2) throw Error('Il file su GitHub non è un backup cifrato di Appotree.');
+  githubDialog.close();
+  importVault = data;
+  passwordPrompt('import');
+  // passwordPrompt is shown over a closed dialog: keep the backup while it is open.
+  importVault = data;
+}
+async function githubTask(task) {
+  if (githubBusy) return;
+  githubBusy = true;
+  const controls = githubDialog.querySelectorAll('button,input,select');
+  controls.forEach(control => control.disabled = true);
+  githubStatus.textContent = 'Operazione in corso…';
+  try { githubStatus.textContent = await task() || ''; }
+  catch (error) { githubStatus.textContent = error.message; }
+  finally { githubBusy = false; controls.forEach(control => control.disabled = false); refreshGithubButtons(); }
+}
+function refreshGithubButtons() {
+  const ready = !!vaultKey && !shared;
+  byId('github-backup').disabled = !ready;
+  byId('github-forget').disabled = !githubConfig().token && !githubToken;
+}
+function openGithub() {
+  if (shared || githubDialog.open) return;
+  const config = githubConfig();
+  byId('github-repo').value = config.repo || '';
+  byId('github-token').value = '';
+  byId('github-token').placeholder = config.token || githubToken ? 'Token salvato (cifrato). Scrivine uno nuovo per sostituirlo.' : 'github_pat_…';
+  byId('github-auto').checked = !!config.auto;
+  githubStatus.textContent = config.last ? 'Ultimo backup: ' + githubClock.format(new Date(config.last)) + '.' : '';
+  byId('github-versions').replaceChildren(new Option('Premi «Aggiorna elenco»', ''));
+  refreshGithubButtons();
+  githubDialog.showModal();
+}
+byId('github-open').onclick = openGithub;
+byId('github-close').onclick = () => githubDialog.close();
+githubDialog.oncancel = event => { if (githubBusy) event.preventDefault(); };
+githubDialog.onclose = () => { byId('github-token').value = ''; if (!passwordDialog.open) setTimeout(requireProtection, 0); };
+byId('github-form').onsubmit = event => {
+  event.preventDefault();
+  githubTask(async () => {
+    const config = githubConfig();
+    config.repo = byId('github-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(config.repo)) throw Error('Scrivi il repository come utente/nome.');
+    config.auto = byId('github-auto').checked;
+    const typed = byId('github-token').value.trim();
+    if (typed) githubToken = typed;
+    if (githubToken && vaultKey) config.token = await seal(githubToken, vaultKey, vault.salt);
+    storeGithubConfig(config);
+    byId('github-token').value = '';
+    // Check the repository and the token with a harmless read.
+    const repo = await fetch('https://api.github.com/repos/' + config.repo, {cache:'no-store', signal:AbortSignal.timeout(20000),
+      headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer ' + await currentGithubToken(),'X-GitHub-Api-Version':'2022-11-28'}});
+    if (!repo.ok) throw Error(repo.status === 401 ? 'Token non valido o scaduto.' : 'Non trovo il repository con questo token. Controlla nome e permessi.');
+    const info = await repo.json();
+    const warning = info.private ? '' : ' Attenzione: il repository è pubblico. Il file resta cifrato, ma è meglio renderlo privato.';
+    return (vaultKey ? 'Impostazioni salvate. Il token è conservato cifrato.' : 'Accesso verificato. Ripristina il backup per continuare.') + warning;
+  });
+};
+byId('github-forget').onclick = () => githubTask(async () => {
+  const config = githubConfig();
+  delete config.token;
+  storeGithubConfig(config);
+  forgetGithubTokenInMemory();
+  return 'Token rimosso da questo dispositivo.';
+});
+byId('github-backup').onclick = () => githubTask(uploadToGithub);
+byId('github-restore').onclick = () => githubTask(async () => { await restoreFromGithub(''); return ''; });
+byId('github-load-versions').onclick = () => githubTask(async () => {
+  const commits = await githubRequest('/commits?path=' + encodeURIComponent(githubFile) + '&per_page=30');
+  const select = byId('github-versions');
+  select.replaceChildren();
+  for (const commit of commits) select.add(new Option(githubClock.format(new Date(commit.commit.committer.date)), commit.sha));
+  if (!commits.length) select.add(new Option('Nessun backup ancora', ''));
+  return commits.length ? commits.length + ' versioni trovate.' : '';
+});
+byId('github-restore-version').onclick = () => githubTask(async () => {
+  const ref = byId('github-versions').value;
+  if (!ref) throw Error('Scegli prima una versione dall’elenco.');
+  await restoreFromGithub(ref);
+  return '';
+});
 setMarkdownMode(markdownMode);
 byId('backup').onclick = async () => {
   try {
@@ -2070,7 +2321,7 @@ if (vault) {
   expandAncestors(active());
   render();
   if (storageIssue) status.textContent = 'Impossibile leggere il salvataggio locale.';
-  else save();
+  requireProtection();
 }
 </script>
 </body>
