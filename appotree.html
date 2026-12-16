@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.3.2">
+<meta name="application-version" content="1.4.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appotree · v1.3.2</title>
+<title>Appotree · v1.4.0</title>
 <style>
 :root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
@@ -241,7 +241,7 @@ body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.2</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.4.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
   <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
   <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button><button id="theme-toggle" aria-pressed="false" title="Tema scuro per scrivere">☾ Scuro</button>
   <div class="menubar" role="group" aria-label="File">
@@ -426,7 +426,15 @@ body.dark #add-appo{background:#3a2f12;color:#ffe2a4;border-color:#7a6230}
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
-const key = 'rametto-workspace-v1';
+// Site installation: a password-protected page on marcocostanzo.com that hosts Appotree and sets
+// window.APPOTREE_SITE = {page:<page id>}. The notebook then lives in that page's archive on the site.
+const siteInstall = (() => {
+  try {
+    const config = window.parent !== window && window.parent.APPOTREE_SITE;
+    return config && Number.isInteger(config.page) && window.origin === 'https://marcocostanzo.com' ? {page:config.page, name:String(config.name || '')} : null;
+  } catch { return null; }
+})();
+const key = 'rametto-workspace-v1' + (siteInstall ? '@' + siteInstall.page : '');
 const editor = byId('editor');
 const title = byId('title');
 const search = byId('search');
@@ -597,7 +605,7 @@ function save() {
       showStorage('Salvato in locale');
       if (encrypted) vault = encrypted;
       confirmSaved(!!encrypted);
-      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); scheduleDriveBackup(); }
+      if (encrypted) { scheduleGithubBackup(); scheduleSiteBackup(); scheduleDriveBackup(); queueSitePush(); }
       return true;
     } catch {
       showStorage('Locale · non salvato','error');
@@ -615,7 +623,7 @@ function save() {
 // An encrypted save is asynchronous: warn before closing while it is running.
 let savesInFlight = 0;
 window.addEventListener('beforeunload', event => {
-  if (savesInFlight) { event.preventDefault(); event.returnValue = ''; }
+  if (savesInFlight || (siteInstall && siteMeta().pending)) { event.preventDefault(); event.returnValue = ''; }
 });
 function passwordPrompt(mode) {
   passwordMode = mode;
@@ -733,6 +741,7 @@ byId('password-form').onsubmit = async event => {
       vault = encrypted;
       vaultKey = secret;
       confirmSaved(true);
+      queueSitePush(0);
     } else {
       const result = await unseal(mode === 'unlock' ? vault : importVault, password);
       if (mode === 'import') {
@@ -743,6 +752,7 @@ byId('password-form').onsubmit = async event => {
         showStorage('Salvato in locale');
         vaultKey = result.secret;
         status.textContent = 'Quaderno sbloccato';
+        if (siteInstall && siteMeta().pending) queueSitePush(0);
       }
     }
     updateProtection();
@@ -1877,7 +1887,7 @@ function updateCurrentName() {
   const name = note ? (note.title || 'Senza titolo') : 'Nessuna nota aperta';
   byId('current-name').textContent = name;
   byId('focus-toggle').disabled = !note;
-  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.2';
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.4.0';
 }
 // Web addresses written in a note become links: http(s)://…, www.… and bare domains such as esempio.com/pagina.
 const urlTlds = 'com|it|org|net|eu|info|biz|io|dev|app|me|co|uk|de|fr|es|ch|at|be|nl|pt|pl|se|no|dk|fi|ie|gr|ro|us|ca|au|br|jp|cn|in|ru|sm|va|edu|gov|ai|tv|online|site|shop|store|blog|tech|news|cloud|page|xyz|club|live|link|email|studio|agency|digital|media|web|website';
@@ -2271,7 +2281,7 @@ function storeSiteConfig(config) {
 }
 async function siteRequest(payload) {
   const response = await fetch(siteEndpoint, {method:'POST', credentials:'same-origin', cache:'no-store',
-    headers:{'Content-Type':'application/json', 'X-Appotree':'1'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(30000)});
+    headers:{'Content-Type':'application/json', 'X-Appotree':'1'}, body:JSON.stringify({...payload, page:siteInstall?.page ?? 843}), signal:AbortSignal.timeout(30000)});
   if (!response.ok) throw Error(
     response.status === 404 ? (payload.op === 'read' ? 'Backup non trovato sul sito.' : 'Il servizio di backup non è attivo sul sito.') :
     response.status === 401 || response.status === 403 ? 'Accesso negato: ricarica la pagina e inserisci la password della pagina.' :
@@ -2334,7 +2344,8 @@ function openSiteBackup() {
 // Google Drive is the main online backup. GitHub and the website stay available where already in use.
 byId('github-open').hidden = byId('start-github').hidden = !githubConfig().repo;
 byId('start-drive').hidden = !driveConfig().last;
-byId('site-open').hidden = byId('start-site').hidden = !siteBackup || !siteConfig().last;
+byId('site-open').hidden = byId('start-site').hidden = !siteBackup || (!siteInstall && !siteConfig().last);
+if (siteInstall) byId('site-open').textContent = 'Versioni sul sito';
 byId('site-open').onclick = openSiteBackup;
 byId('site-close').onclick = () => siteDialog.close();
 siteDialog.oncancel = event => { if (siteBusy) event.preventDefault(); };
@@ -2635,6 +2646,7 @@ async function replaceWorkspace(data, secret, salt) {
   showStorage('Salvato in locale');
   vault = encrypted;
   vaultKey = secret;
+  queueSitePush(0);
   loadWorkspace(next);
   search.value = '';
   render();
@@ -2929,19 +2941,89 @@ shareButton.onclick=async()=>{
 setInterval(()=>{if(shared && !working && (!document.hidden || dirty()) && !document.querySelector('dialog[open]')) syncNow();},3000);
 window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});
 
-if (vault) {
-  notes = [];
-  current = null;
-  updateProtection();
-  render();
-  passwordPrompt('unlock');
-} else {
-  if (!active()) current = notes[0]?.id ?? null;
-  expandAncestors(active());
-  render();
-  if (storageIssue) status.textContent = 'Impossibile leggere il salvataggio locale.';
-  requireProtection();
+// --- Site installation: open and save the notebook in this page's archive on marcocostanzo.com -----
+// The local copy is a safety net: if the site cannot be reached the app keeps working and sends later.
+const siteMetaKey = 'appotree-site-meta@' + (siteInstall?.page ?? 0);
+function siteMeta() { try { return JSON.parse(localStorage.getItem(siteMetaKey)) || {}; } catch { return {}; } }
+function storeSiteMeta(meta) { try { localStorage.setItem(siteMetaKey, JSON.stringify(meta)); } catch {} }
+let sitePushTimer = null, sitePushing = false;
+function queueSitePush(delay = 4000) {
+  if (!siteInstall || vault?.version !== 2) return;
+  storeSiteMeta({...siteMeta(), pending:true, savedAt:Date.now()});
+  showStorage('Sito · da inviare', 'pending');
+  clearTimeout(sitePushTimer);
+  sitePushTimer = setTimeout(pushToSite, delay);
 }
+async function pushToSite() {
+  if (!siteInstall || vault?.version !== 2) return;
+  if (sitePushing) { queueSitePush(2000); return; }
+  sitePushing = true;
+  const sent = vault;
+  try {
+    const {version, salt, iv, content} = sent;
+    const answer = await siteRequest({op:'save', vault:{version, salt, iv, content}});
+    const meta = siteMeta();
+    meta.id = answer.id;
+    if (vault === sent) meta.pending = false;
+    storeSiteMeta(meta);
+    if (!meta.pending) showStorage('Salvato sul sito', 'online');
+  } catch (error) {
+    showStorage('Sito · non salvato', 'error');
+    status.textContent = 'Salvataggio sul sito non riuscito: ' + error.message + ' Riprovo tra poco; la copia locale è al sicuro.';
+    clearTimeout(sitePushTimer);
+    sitePushTimer = setTimeout(pushToSite, 30000);
+  } finally { sitePushing = false; }
+}
+async function loadFromSite() {
+  showStorage('Sito · carico…', 'pending');
+  status.textContent = 'Carico il quaderno da marcocostanzo.com…';
+  try {
+    const answer = await siteRequest({op:'latest'});
+    const meta = siteMeta();
+    if (answer.vault?.version === 2) {
+      // A newer local copy not yet sent (for example after a network error) wins; otherwise the site wins.
+      const localNewer = vault && meta.pending && (meta.savedAt || 0) > answer.time * 1000;
+      if (!localNewer) {
+        vault = answer.vault;
+        localStorage.setItem(key, JSON.stringify(vault));
+        storeSiteMeta({id:answer.id, pending:false, savedAt:answer.time * 1000});
+      }
+      showStorage(localNewer ? 'Sito · da inviare' : 'Salvato sul sito', localNewer ? 'pending' : 'online');
+      status.textContent = 'Quaderno caricato dal sito.';
+    } else {
+      showStorage(vault ? 'Sito · da inviare' : 'Sito · nuovo', vault ? 'pending' : 'online');
+      status.textContent = vault ? 'Il sito non ha ancora il quaderno: lo invio dopo lo sblocco.' : 'Nuovo quaderno su marcocostanzo.com: scegli la password.';
+      if (vault) storeSiteMeta({...meta, pending:true, savedAt:Date.now()});
+    }
+  } catch (error) {
+    showStorage('Sito · non raggiungibile', 'error');
+    status.textContent = error.message + ' Uso la copia su questo dispositivo.';
+  }
+}
+window.addEventListener('pagehide', () => { if (siteInstall && siteMeta().pending) pushToSite(); });
+window.addEventListener('online', () => { if (siteInstall && siteMeta().pending) queueSitePush(1000); });
+
+async function startApp() {
+  if (siteInstall) {
+    document.querySelector('.layout').inert = true;
+    await loadFromSite();
+    document.querySelector('.layout').inert = false;
+  }
+  if (vault) {
+    notes = [];
+    current = null;
+    updateProtection();
+    render();
+    passwordPrompt('unlock');
+  } else {
+    if (!active()) current = notes[0]?.id ?? null;
+    expandAncestors(active());
+    render();
+    if (storageIssue) status.textContent = 'Impossibile leggere il salvataggio locale.';
+    requireProtection();
+  }
+}
+startApp();
 </script>
 </body>
 </html>

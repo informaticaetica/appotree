@@ -2,6 +2,12 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.4.0 · Appotree web · 16 dicembre 2026
+
+- Installazioni sul sito: una pagina di marcocostanzo.com protetta da password (per esempio /ae) apre e salva il quaderno nel proprio archivio sul sito. Ogni pagina ha un archivio separato; il quaderno resta cifrato nel browser con la password del quaderno.
+- Salvataggio automatico sul sito pochi secondi dopo ogni modifica; se il sito non risponde l'app continua con la copia locale e riprova da sola. Le versioni a meno di 10 minuti l'una dall'altra vengono unite e se ne conservano 60 ("Versioni sul sito" in Altro).
+- Modulo sul sito aggiornato: appotree-site-backup.php 1.1.0.
+
 ## 1.3.2 · Appotree web e desktop · 16 dicembre 2026
 
 - Tema scuro per scrivere: pulsante ☾ Scuro / ☀ Chiaro in alto accanto a Focus (sul telefono in Altro). La scelta resta salvata sul dispositivo e vale anche in modalità Focus.
