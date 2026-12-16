@@ -2,6 +2,13 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.2.0
+
+- Scrivi `[[Titolo]]` per collegare una nota. Se il titolo compare più volte, scegli il percorso. Dopo una rinomina correggi i riferimenti nel testo.
+- Trascina un ramo dalla maniglia ⠿. Il centro della riga lo inserisce come figlio, i bordi lo spostano prima o dopo. Azzera la ricerca prima di spostare i nodi.
+- Con **+ APPO** crea un progetto guidato con azioni, scadenze e diario.
+- [Aggiornamento del client Web dalla 1.1.0](Appotree-Web-1.2.0-aggiornamento.zip). Leggi AGGIORNAMENTO.txt prima di aggiornare. Il pacchetto richiede un server 1.1.0 esistente.
+
 ## 0.9.6 · 13 dicembre 2026
 
 - Separata l’amministrazione degli account dagli spazi personali. Il pannello `/?admin=1` mostra richieste beta, stato di attivazione e ultimo accesso.
