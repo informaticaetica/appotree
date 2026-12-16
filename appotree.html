@@ -2,10 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only. See COPYING.txt. Distributed without warranty. -->
 <html lang="it">
 <head>
-<meta name="application-version" content="1.2.0">
+<meta name="application-version" content="1.3.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>appotree · Appunti · v1.2.0</title>
+<title>Appotree · v1.3.0</title>
 <style>
 :root{color-scheme:light;--ink:#112345;--dim:#4c5b75;--line:#c9d1e0;--chrome:#eef1f7;--paper:#fff;--accent:#113577;--active:#e3e9f7;--gold:#e8b44d;--night:#071940}
 *{box-sizing:border-box}
@@ -18,7 +18,13 @@ button:active{background:#d3dcf1}
 .top{background:linear-gradient(116deg,#040f29,#0a285d 65%,#051535);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:6px 12px}
 .brand{font-size:1.05rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:10px;padding:2px 0}
 .brand img{width:34px;height:34px;border-radius:8px;border:1px solid #c9a35a;background:var(--night);object-fit:cover}
-.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.menubar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.current-name{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}
+.current-name span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#c8d3ea}
+.current-name strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.15rem;color:#ffe2a4}
+#focus-toggle{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:.3rem .8rem;font-weight:700}
+#focus-toggle:hover{background:#ffffff26}
+#focus-toggle:disabled{opacity:.45;cursor:default}
 .menubar>button,.more>summary{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;box-shadow:none;padding:.3rem .7rem;font-size:.875rem}
 .menubar>button:hover,.more>summary:hover{background:#ffffff26}
 #share-backup{background:linear-gradient(112deg,#deb272,#ffe2a4 48%,#edbe7c);color:var(--night);border-color:#e8c27c;font-weight:700}
@@ -120,14 +126,14 @@ dialog.note-picker{box-sizing:border-box;width:min(440px,94vw);max-height:85dvh;
 #tree .row[data-placement=before]{box-shadow:inset 0 3px #138368}
 #tree .row[data-placement=after]{box-shadow:inset 0 -3px #138368}
 @media(pointer:coarse){#tree .branch-grip{width:34px;min-height:38px}}
-.editor a{color:var(--accent)}
+.editor a{color:var(--accent);text-decoration:underline;cursor:pointer}
 .editor hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
 .editor blockquote{margin:.6em 0;padding:.1em 0 .1em .9em;border-left:3px solid var(--line);color:var(--dim)}
 .editor code{background:#eef3f7;border-radius:3px;padding:0 .25em;font-size:.92em}
 .editor pre code{background:none;padding:0}
 .md-source{display:block;width:100%;border:0;resize:none;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fbfcfd;tab-size:4}
 .md-source:focus{outline:none}
-#md-toggle[aria-pressed="true"],#focus-toggle[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--night)}
+#md-toggle[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--night)}
 .toolbar.markdown-mode [data-command]{display:none}
 .editor.drop-target,.md-source.drop-target{outline:2px dashed var(--accent);outline-offset:-6px}
 /* Focus mode: only the open note stays on screen. */
@@ -162,7 +168,9 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.2.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="brand"><img src="https://appo.lucilio.it/appo091-192.png" alt="APPO">Appotree <small><span>v1.3.0</span> <strong id="storage-state" role="status" aria-atomic="true">Locale</strong></small></div>
+  <div class="current-name" title="Nota aperta"><span>Stai lavorando su</span><strong id="current-name">—</strong></div>
+  <button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire) · Ctrl/⌘ + Maiusc + F">◎ Focus</button>
   <div class="menubar" role="group" aria-label="File">
     <span class="menu-label" aria-hidden="true">File</span>
     <button id="share-book" hidden>Apri condiviso</button><span id="sync-label" role="status"></span>
@@ -188,7 +196,7 @@ body.focus-mode .md-source{overflow:hidden;background:transparent;font-size:1rem
   <main>
     <div class="doc" id="doc">
       <div class="meta"><div id="crumb" class="crumb"></div><div class="actions">
-        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="focus-toggle" aria-pressed="false" title="Mostra solo questa nota (Esc per uscire)">Focus</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
+        <button id="child">+ Sottocartella</button><button id="import-md" title="Carica un file Markdown in questa nota">Importa .md</button><button id="options" aria-label="Opzioni nota" title="Opzioni nota">•••</button>
         <input id="md-file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden>
       </div></div>
       <input id="title" class="title" aria-label="Titolo della nota" placeholder="Senza titolo" maxlength="65535">
@@ -1083,9 +1091,11 @@ function render() {
   if (!note) { notebookTools.refresh(); mdSource.value = ''; }
   byId('empty').hidden = !!note;
   if (!note && typeof setFocusMode === 'function' && inFocus()) setFocusMode(false);
+  updateCurrentName();
   if (note) {
     title.value = note.title;
     editor.innerHTML = note.html;
+    linkify(editor);
     if (markdownMode) { showMarkdownSource(note); fitSource(); }
     updateMetadata();
   }
@@ -1195,6 +1205,7 @@ byId('copy-note').onclick = async () => {
 };
 search.oninput = renderTree;
 title.oninput = () => {
+  queueMicrotask(updateCurrentName);
   active().title = title.value;
   renderTree();
   updateMetadata();
@@ -1761,10 +1772,77 @@ function dropShortcutMarker() {
   node.data = node.data.replace(/​/g, '');
   selection.collapse(node, offset - removed);
 }
-// Ctrl/Cmd + click opens a link written in the note.
+// The open note's name stays visible at the top (and in the browser tab).
+function updateCurrentName() {
+  const note = active();
+  const name = note ? (title.value || note.title || 'Senza titolo') : 'Nessuna nota aperta';
+  byId('current-name').textContent = name;
+  byId('focus-toggle').disabled = !note;
+  document.title = (note ? name + ' · ' : '') + 'Appotree · v1.3.0';
+}
+// Web addresses written in a note become links: http(s)://… and www.…
+const urlPattern = /(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/gi;
+const urlTest = new RegExp(urlPattern.source, 'i');
+const urlHref = text => /^www\./i.test(text) ? 'https://' + text : text;
+function linkTextNode(node, until = node.data.length) {
+  // Wraps every address in node.data[0, until) in a link. Returns the last text node created.
+  if (node.parentElement?.closest('a,code,pre')) return node;
+  const text = node.data.slice(0, until);
+  const found = [...text.matchAll(urlPattern)].filter(m => !/[A-Za-z0-9@]/.test(text[m.index - 1] || ''));
+  for (const m of found.reverse()) {
+    const range = document.createRange();
+    range.setStart(node, m.index);
+    range.setEnd(node, m.index + m[0].length);
+    const link = document.createElement('a');
+    link.href = urlHref(m[0]);
+    range.surroundContents(link);
+  }
+  return node;
+}
+function linkify(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (urlTest.test(walker.currentNode.data)) nodes.push(walker.currentNode);
+  for (const node of nodes) linkTextNode(node);
+}
+// After a space or a new line, the address just typed becomes a link; the cursor stays where it was.
+editor.addEventListener('input', event => {
+  if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
+    const block = getSelection().anchorNode;
+    const previous = (block?.nodeType === 1 ? block : block?.parentElement)?.closest('p,div,li,h1,h2,h3,blockquote')?.previousElementSibling;
+    if (previous && editor.contains(previous)) { linkify(previous); capture(); }
+    return;
+  }
+  if (event.inputType !== 'insertText' || !/\s/.test(event.data || '')) return;
+  const selection = getSelection();
+  const node = selection.anchorNode;
+  if (!selection.isCollapsed || node?.nodeType !== 3 || node.parentElement?.closest('a,code,pre')) return;
+  const offset = selection.anchorOffset;
+  const before = node.data.slice(0, offset - 1);
+  const word = before.match(/(?:https?:\/\/|www\.)[^\s<>"]*$/i);
+  if (!word || !urlTest.test(word[0])) return;
+  const match = word[0].match(/^(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)'\]]/i)[0];
+  if (/[A-Za-z0-9@]/.test(before[word.index - 1] || '')) return;
+  const range = document.createRange();
+  range.setStart(node, word.index);
+  range.setEnd(node, word.index + match.length);
+  const link = document.createElement('a');
+  link.href = urlHref(match);
+  range.surroundContents(link);
+  const after = link.nextSibling;
+  if (after?.nodeType === 3) selection.collapse(after, offset - word.index - match.length);
+  capture();
+});
+editor.addEventListener('paste', () => setTimeout(() => {
+  // Pasted addresses become links too (the paragraph with the cursor is left as typed).
+  const here = getSelection().anchorNode;
+  for (const block of editor.querySelectorAll('p,li,div,h1,h2,h3,blockquote')) if (!block.contains(here)) linkify(block);
+  capture();
+}, 0));
+// A click on a link opens it in a new tab. Alt + click places the cursor to edit its text.
 editor.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
-  if (!link || !(event.ctrlKey || event.metaKey) || !safeHref(link.getAttribute('href'))) return;
+  if (!link || event.altKey || !safeHref(link.getAttribute('href'))) return;
   event.preventDefault();
   window.open(link.getAttribute('href'), '_blank', 'noopener');
 });

@@ -2,6 +2,16 @@
 
 Le versioni qui elencate riguardano la webapp. Le edizioni desktop e portatile seguono una numerazione separata.
 
+## 1.3.0 · Appotree portatile (appotree.html) · 16 dicembre 2026
+
+- Grafica più semplice in blu notte con il logo APPO. In alto restano Focus, Invia backup per email, Importa backup e Blocca; le altre funzioni sono nel menu **Altro**.
+- In alto è sempre in evidenza il nome della nota aperta, anche nella scheda del browser.
+- Pulsante **◎ Focus** sempre visibile nella barra in alto.
+- Gli indirizzi web scritti o incollati in una nota (`https://…`, `www.…`) diventano link cliccabili. Alt + clic per modificarne il testo.
+- **Invia backup per email**: backup compresso (gzip) e cifrato (AES-256-GCM), con nome del primo ramo seguito da data e ora (`.appo`).
+- Password obbligatoria per aprire il quaderno e scheda **Sicurezza** con la cifratura usata.
+- Markdown nelle note, importazione di file `.md` e modalità focus.
+
 ## 1.2.0
 
 - Scrivi `[[Titolo]]` per collegare una nota. Se il titolo compare più volte, scegli il percorso. Dopo una rinomina correggi i riferimenti nel testo.
